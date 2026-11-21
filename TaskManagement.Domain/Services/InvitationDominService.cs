@@ -27,7 +27,7 @@ public class InvitationDomainService : IInvitationDomainService
             && o.OwnerId == orgOwnerId,
             ct
         );
-        if (isUserOrgOwner)
+        if (!isUserOrgOwner)
             throw new DomainAuthorizationException("فقط مالک سازمان میتواند لینک دعوت بسازد!");
 
         var isInvitationExist = await _invitationRepository.IsEntityExistByFilterAsync(oi =>

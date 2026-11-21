@@ -52,7 +52,7 @@ public class TaskDomainService : ITaskDomainService
             && t.TaskStatus == TaskStatusType.InProgress,
             ct
         );
-        if (project.ProjMaxTasks > projTaskCount)
+        if (project.ProjMaxTasks <= projTaskCount)
             throw new DomainLogicalException("پروژه شما به سقف تسک ها رسیده و نمیتوانید تسک جدید اضافه کنید!");
     }
     public async System.Threading.Tasks.Task EnsureCanChangeTaskStateAsync(Entities.BaseEntities.Task task, long userId, CancellationToken ct)

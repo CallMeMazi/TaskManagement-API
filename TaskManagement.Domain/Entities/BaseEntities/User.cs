@@ -112,7 +112,7 @@ public class User : BaseEntity
         if (lastName.IsNullParameter())
             errorMessages.Add("نام خانوادگی خالی است!");
 
-        if (email.IsValidEmail())
+        if (!email.IsValidEmail())
             errorMessages.Add("ایمیل نامعتبر است!");
 
         if (errorMessages.Any())

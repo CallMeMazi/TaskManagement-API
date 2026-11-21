@@ -4,7 +4,6 @@ using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
-using TaskManagement.Common.Classes;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Interface.Services;
@@ -24,7 +23,6 @@ public class UserService : IUserService
         _common = commonService;
     }
 
-    // Query methods
     public async Task<UserDetailsDto> GetUserByIdAsync(long id, CancellationToken ct)
     {
         var user = await _uow.User.GetByIdAsync(id, false, ct);
@@ -46,7 +44,6 @@ public class UserService : IUserService
         return userDto;
     }
 
-    // Command methods
     public async Task<long> CreateUserAsync(CreateUserAppDto command, CancellationToken ct)
     {
         // Check mobile number exist

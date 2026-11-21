@@ -269,7 +269,7 @@ public class ProjectService : IProjectService
 
     private async System.Threading.Tasks.Task CreateProjectMemberShipAsync(long projId, long userId, ProjectRole role, CancellationToken ct)
     {
-        var ProjectMemberShip = new ProjectMemberShip(projId, userId, role);
+        var ProjectMemberShip = new ProjectMemberShip(userId, projId, role);
 
         await _uow.ProjectMemberShip.AddAsync(ProjectMemberShip, ct);
     }

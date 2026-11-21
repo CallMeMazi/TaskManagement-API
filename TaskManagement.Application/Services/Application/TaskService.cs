@@ -53,7 +53,7 @@ public class TaskService : ITaskService
         if (command.TaskType == TaskType.Group)
             await CheckUserIdsAndCreateTaskAssignmentsAsync(
                 command.UserIds!.Take(5).ToList(),
-                project!.ProjMember.Select(p => p.Id).ToList(),
+                project!.ProjMember.Select(p => p.UserId).ToList(),
                 task.Id,
                 project.Id,
                 ct

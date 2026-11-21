@@ -36,7 +36,7 @@ public static class ValidatorExtention
 
         public IRuleBuilderOptions<T, string> ValidateUserAgent()
             => ruleBuilder.NotEmpty().WithMessage("The user agent can not be empty!")
-            .MaximumLength(50).WithMessage("The length of the user agent must be less then 50!");
+            .MaximumLength(150).WithMessage("The length of the user agent must be less then 150!");
     }
 
 

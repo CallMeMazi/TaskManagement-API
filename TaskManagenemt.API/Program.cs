@@ -1,3 +1,4 @@
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using Serilog;
 using TaskManagement.Application.Registration;
@@ -10,13 +11,32 @@ var builder = WebApplication.CreateBuilder(args);
 // Register System Configs And Services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Components ??= new();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT"
+        };
+
+        return Task.CompletedTask;
+    });
+});
 
 // Register All Configs And Services In Layers
 builder.Services.RegisterAllApplicationLayerConfiguration()
     .RegisterAllInfrastructureLayerConfiguration(builder.Configuration);
 
-builder.Services.RegisterJwtBearer(builder.Configuration.GetValue<AppSettings>("AppSettings")!);
+var appSettings = builder.Configuration.GetSection("AppSettings").Get<AppSettings>()
+    ?? throw new InvalidOperationException("The 'AppSettings' configuration section was not found.");
+
+builder.Services.RegisterJwtBearer(appSettings);
 builder.Services.RegisterExceptionHandlersAndServices();
 builder.Host.RegisterSerilog(builder.Services);
 

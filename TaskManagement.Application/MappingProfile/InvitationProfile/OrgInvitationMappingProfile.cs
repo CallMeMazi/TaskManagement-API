@@ -15,8 +15,8 @@ public class OrgInvitationMappingProfile : Profile
         CreateMap<OrganizationInvitation, OrgInvitationDetailsDto>();
 
         // MediatR Mapping
-        CreateMap<CreateOrgInvitatoinAppDto, GenerateInviteLinkByUserIdCommand>();
-        CreateMap<AcceptOrgInvitationAppDto, AcceptInvitationCommand>();
-        CreateMap<RevokeOrgInvitationAppDto, RevokeInvitationCommand>();
+        CreateMap<GenerateInviteLinkByUserIdCommand, CreateOrgInvitatoinAppDto>();
+        CreateMap<AcceptInvitationCommand, AcceptOrgInvitationAppDto>();
+        CreateMap<RevokeInvitationCommand, RevokeOrgInvitationAppDto>();
     }
 }

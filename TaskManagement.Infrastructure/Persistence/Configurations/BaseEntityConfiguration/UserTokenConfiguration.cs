@@ -54,8 +54,8 @@ public class UserTokenConfiguration : IBaseConfiguration<UserToken>
 
         builder.Property(ut => ut.UserAgent)
             .IsRequired()
-            .HasColumnType("nvarchar(100)")
-            .HasMaxLength(100);
+            .HasColumnType("nvarchar(150)")
+            .HasMaxLength(150);
 
         //base property
         builder.Property(u => u.IsDelete)

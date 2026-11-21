@@ -13,8 +13,8 @@ public class OrganozationInvitationConfiguration : IBaseConfiguration<Organizati
 
         builder.Property(oi => oi.Token)
             .IsRequired()
-            .HasColumnType("nvarchar(16)")
-            .HasMaxLength(16);
+            .HasColumnType("nvarchar(64)")
+            .HasMaxLength(64);
 
         builder.Property(oi => oi.Status)
             .IsRequired()
