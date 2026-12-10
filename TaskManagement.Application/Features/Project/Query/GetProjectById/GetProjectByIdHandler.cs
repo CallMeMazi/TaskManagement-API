@@ -14,5 +14,5 @@ public class GetProjectByIdHandler
     }
 
     public Task<ProjectDetailsDto> Handle(GetProjectByIdQuery request, CancellationToken ct)
-        => _projectService.GetProjectByIdAsync(request.ProjectId, ct);
+        => _projectService.GetProjectByIdAsync(request.ProjectId, request.UserId, ct);
 }

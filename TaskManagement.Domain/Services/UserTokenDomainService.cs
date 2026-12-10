@@ -16,14 +16,16 @@ public class UserTokenDomainService : IUserTokenDomainService
     }
 
 
-    public async Task EnsureCanLoginAsync(long userId, CancellationToken ct)
+    public async Task EnsureCanLoginAsync(long userId, string deviceId, CancellationToken ct)
     {
-        var activeDevice = await _tokenRepository.GetCountByFilterAsync(ut =>
+        var otherActiveSessions = await _tokenRepository.GetCountByFilterAsync(ut =>
             ut.UserId == userId
-            && ut.TokenStatus == TokenStatusType.Active,
+            && ut.TokenStatus == TokenStatusType.Active
+            && ut.DeviceId != deviceId,
             ct
         );
-        if (activeDevice >= 3)
+
+        if (otherActiveSessions >= 3)
             throw new DomainLogicalException("نمیتوانید با بیشتر از سه دستگاه یا مرورگر متفاوت وارد شوید!");
     }
 }

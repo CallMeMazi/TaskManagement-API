@@ -8,7 +8,7 @@ public class RefreshUserTokenValidator
     public RefreshUserTokenValidator()
     {
         RuleFor(x => x.RefreshToken).NotEmpty().WithMessage("The refresh token can not be empty!")
-            .MaximumLength(100).WithMessage("The length of the refresh token must be less then 100!");
+            .MaximumLength(2048).WithMessage("The length of the refresh token must be less then 2048!");
 
         RuleFor(x => x.DeviceId).ValidateDeviceId();
     }

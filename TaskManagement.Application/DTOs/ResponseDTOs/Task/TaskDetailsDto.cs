@@ -3,6 +3,9 @@ using TaskManagement.Domain.Enums.Types.Application;
 
 namespace TaskManagement.Application.DTOs.ResponseDTOs.Task;
 public record TaskDetailsDto(
+    long Id,
+    long ProjId,
+    long CreatorId,
     string TaskName,
     string TaskDescription,
     bool IsActive,
@@ -10,5 +13,6 @@ public record TaskDetailsDto(
     TaskStatusType TaskStatus,
     DateTime TaskDeadline,
     byte TaskProgress,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    DateTime? UpdatedAt
 );

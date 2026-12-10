@@ -26,7 +26,7 @@ public class TaskController(ISender sender)
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<TaskDetailsDto>> GetById([FromRoute] long taskId, CancellationToken ct)
-        => Ok(await _sender.Send(new GetTaskByIdQuery(taskId), ct));
+        => Ok(await _sender.Send(new GetTaskByIdQuery(taskId, CurrentUserId), ct));
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

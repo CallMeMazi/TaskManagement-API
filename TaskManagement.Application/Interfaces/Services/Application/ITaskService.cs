@@ -13,7 +13,7 @@ public interface ITaskService
     Task DeadTaskAsync(UserTaskAppDto command, CancellationToken ct);
     Task EndTaskAsync(UserTaskAppDto command, CancellationToken ct);
     Task FinishTaskAsync(UserTaskAppDto command, CancellationToken ct);
-    Task<TaskDetailsDto> GetTaskByIdAsync(long taskId, CancellationToken ct);
+    Task<TaskDetailsDto> GetTaskByIdAsync(long taskId, long userId, CancellationToken ct);
     Task RemoveUserFromTaskAsync(AddRemoveUserTaskAppDto command, CancellationToken ct);
     Task SoftDeleteTaskAsync(UserTaskAppDto command, CancellationToken ct);
     Task StartTaskAsync(UserTaskAppDto command, CancellationToken ct);

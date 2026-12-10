@@ -25,7 +25,7 @@ public class ProjectController(ISender sender)
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProjectDetailsDto>> GetById([FromRoute] long projectId, CancellationToken ct)
-        => Ok(await _sender.Send(new GetProjectByIdQuery(projectId), ct));
+        => Ok(await _sender.Send(new GetProjectByIdQuery(projectId, CurrentUserId), ct));
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

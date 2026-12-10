@@ -4,7 +4,6 @@ using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
-using TaskManagement.Common.Classes;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 
@@ -21,12 +20,20 @@ public class TaskInfoService : ITaskInfoService
     }
 
     // Query methods
-    public async Task<TaskInfoDetailsDto> GetTaskInfoByIdAsync(long taskInfoId, CancellationToken ct)
+    public async Task<TaskInfoDetailsDto> GetTaskInfoByIdAsync(long taskInfoId, long userId, CancellationToken ct)
     {
         var taskInfo = await _uow.TaskInfo.GetByIdAsync(taskInfoId, false, ct);
+        if (taskInfo.IsNullParameter())
+            throw new NotFoundException("گزارش کاری با این شناسه یافت نشد!");
 
-        if (taskInfo!.IsNullParameter())
-            throw new NotFoundException("کاربری با این آیدی وجود ندارد!");
+        var projectId = await _uow.Task.GetFieldByIdAsync(taskInfo!.TaskId, t => t.ProjId, ct);
+        var orgId = await _uow.Project.GetFieldByIdAsync(projectId, p => p.OrgId, ct);
+        var isMember = await _uow.OrganizationMemberShip.IsEntityExistByFilterAsync(
+            m => m.OrgId == orgId && m.UserId == userId,
+            ct);
+
+        if (!isMember)
+            throw new ForbiddenException("شما به این گزارش کاری دسترسی ندارید!");
 
         var taskInfoDto = _common.Mapper.Map<TaskInfoDetailsDto>(taskInfo);
 

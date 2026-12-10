@@ -25,11 +25,19 @@ public class TaskService : ITaskService
     }
 
     // Query methods
-    public async Task<TaskDetailsDto> GetTaskByIdAsync(long taskId, CancellationToken ct)
+    public async Task<TaskDetailsDto> GetTaskByIdAsync(long taskId, long userId, CancellationToken ct)
     {
         var task = await _uow.Task.GetByIdAsync(taskId, false, ct);
         if (task.IsNullParameter())
             throw new NotFoundException("شناسه تسک نامعتبر است!");
+
+        var orgId = await _uow.Project.GetFieldByIdAsync(task!.ProjId, p => p.OrgId, ct);
+        var isMember = await _uow.OrganizationMemberShip.IsEntityExistByFilterAsync(
+            m => m.OrgId == orgId && m.UserId == userId,
+            ct);
+
+        if (!isMember)
+            throw new ForbiddenException("شما به این تسک دسترسی ندارید!");
 
         var taskDto = _common.Mapper.Map<TaskDetailsDto>(task);
 
@@ -52,7 +60,7 @@ public class TaskService : ITaskService
         // Check UserIds And Creat TaskAssignment
         if (command.TaskType == TaskType.Group)
             await CheckUserIdsAndCreateTaskAssignmentsAsync(
-                command.UserIds!.Take(5).ToList(),
+                command.UserIds!.Distinct().Take(5).ToList(),
                 project!.ProjMember.Select(p => p.UserId).ToList(),
                 task.Id,
                 project.Id,
@@ -165,7 +173,7 @@ public class TaskService : ITaskService
         if (task.IsNullParameter())
             throw new NotFoundException("شناسه تسک نامعتبر است!");
 
-        await _taskDomainService.EnsureCanRemoveUserFromTaskAsync(task!, command.UserId, ct);
+        await _taskDomainService.EnsureCanRemoveUserFromTaskAsync(task!, command.OwnerId, ct);
 
         var taskAssignment = await _uow.TaskAssignment.GetByFilterAsync(ta =>
             ta.UserId == command.UserId

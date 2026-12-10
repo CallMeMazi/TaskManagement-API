@@ -10,5 +10,7 @@ public class AddUserToOrgValidator
         RuleFor(x => x.UserId).ValidateId();
 
         RuleFor(x => x.OrgId).ValidateId();
+
+        RuleFor(x => x.RequesterId).ValidateId();
     }
 }

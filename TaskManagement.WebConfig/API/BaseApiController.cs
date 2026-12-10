@@ -50,8 +50,11 @@ public abstract class BaseApiController(ISender sender) : ControllerBase
     {
         get
         {
-            var userAgent = Request.Headers.UserAgent.ToString();
-            return userAgent.IsNullParameter() ? "Unknown" : userAgent!;
+            var userAgent = Request.Headers.UserAgent.ToString().Trim();
+            if (userAgent.IsNullParameter())
+                return "Unknown";
+
+            return userAgent.Length <= 150 ? userAgent : userAgent[..150];
         }
     }
 

@@ -105,7 +105,16 @@ public class AuthService : IAuthServiec
         _common.Password.VerifyAndCheck(user!.PasswordHash, command.Password, "شماره موبایل یا رمز عبور اشتباه است!");
 
         // Check user active device count
-        await _tokenDomainService.EnsureCanLoginAsync(user.Id, ct);
+        await _tokenDomainService.EnsureCanLoginAsync(user.Id, command.DeviceId, ct);
+
+        var previousDeviceTokens = await _uow.UserToken.GetAllByFilterAsync(ut =>
+            ut.UserId == user.Id
+            && ut.DeviceId == command.DeviceId
+            && ut.TokenStatus == TokenStatusType.Active,
+            true,
+            ct
+        );
+        previousDeviceTokens.ForEach(ut => ut.RevokeToken());
 
         var tokenResult = _common.Jwt.GenerateAccessTokenAndRefreshToken
             (new GenerateTokensInternalDto(user.Id, command.MobileNumber, user.SecurityStamp, command.DeviceId));
@@ -148,9 +157,7 @@ public class AuthService : IAuthServiec
         if (!validateResult.IsSuccess)
             throw new ValidationFailureException(validateResult.Message);
 
-        var commandAccessTokenHashResult = _common.Password.Hash(command.AccessToken);
-        if (token!.AccessTokenHash != commandAccessTokenHashResult.Result)
-            throw new ValidationFailureException("توکن ارسالی شما نامعتبر است");
+        _common.Password.VerifyAndCheck(token!.AccessTokenHash, command.AccessToken, "توکن ارسالی شما نامعتبر است");
 
         token.RevokeToken();
     }
@@ -165,9 +172,7 @@ public class AuthService : IAuthServiec
         if (token.IsNullParameter())
             throw new NotFoundException("برای شما در این دستگاه یا مرورگر توکنی یافت نشد!");
 
-        var commandRefreshTokenHashResult = _common.Password.Hash(command.RefreshToken);
-        if (token!.RefreshTokenHash != commandRefreshTokenHashResult.Result)
-            throw new ValidationFailureException("رفرش توکن نامعتبر است!");
+        _common.Password.VerifyAndCheck(token!.RefreshTokenHash, command.RefreshToken, "رفرش توکن نامعتبر است!");
 
         if (token.User.SecurityStamp != token.SecurityStamp)
         {

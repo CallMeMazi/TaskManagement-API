@@ -14,5 +14,5 @@ public class GetTaskInfoByIdHandler
     }
 
     public Task<TaskInfoDetailsDto> Handle(GetTaskInfoByIdQuery request, CancellationToken ct)
-        => _taskInfoService.GetTaskInfoByIdAsync(request.TaskInfoId, ct);
+        => _taskInfoService.GetTaskInfoByIdAsync(request.TaskInfoId, request.UserId, ct);
 }

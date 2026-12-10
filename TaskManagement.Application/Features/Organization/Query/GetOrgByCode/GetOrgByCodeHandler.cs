@@ -12,5 +12,5 @@ public class GetOrgByCodeHandler
         => _organizationService = organizationService;
 
     public Task<OrgDetailsDto> Handle(GetOrgByCodeQuery request, CancellationToken ct)
-        => _organizationService.GetOrgByCodeAsync(request.OrgCode, ct);
+        => _organizationService.GetOrgByCodeAsync(request.OrgCode, request.UserId, ct);
 }

@@ -24,13 +24,27 @@ public class CreateTaskValidator
         RuleFor(x => x.TaskDeadLine).NotEmpty().WithMessage("زمان پایان تسک نمیتواند خالی باشد!")
             .GreaterThan(DateTime.Now).WithMessage("زمان پایان تسک نامعتبر است!");
 
-        When(x => x.UserIds is not null && x.UserIds.Any(), () =>
-        {
-            RuleFor(x => x.TaskType).NotEqual(TaskType.Single).WithMessage("تایپ این تسک مفرد و نمیتوان این تسک را به بیش از یک نفر الحاق کرد! ");
+        RuleFor(x => x.UserIds).NotNull().WithMessage("حداقل یک مسئول برای تسک انتخاب کنید!")
+            .Must(x => x is { Count: > 0 }).WithMessage("حداقل یک مسئول برای تسک انتخاب کنید!");
 
-            RuleFor(x => x.UserIds).Must(x => x!.Distinct().Count() == x!.Count).WithMessage("آیدی تکراری در لیست وجود دارد!");
+        When(x => x.UserIds is { Count: > 0 }, () =>
+        {
+            RuleFor(x => x.UserIds).Must(x => x!.Distinct().Count() == x!.Count)
+                .WithMessage("آیدی تکراری در لیست وجود دارد!");
 
             RuleForEach(x => x.UserIds).ValidateId();
+
+            When(x => x.TaskType == TaskType.Single, () =>
+            {
+                RuleFor(x => x.UserIds).Must(x => x!.Count == 1)
+                    .WithMessage("تسک منفرد باید فقط به یک نفر اختصاص داده شود!");
+            });
+
+            When(x => x.TaskType == TaskType.Group, () =>
+            {
+                RuleFor(x => x.UserIds).Must(x => x!.Count <= 5)
+                    .WithMessage("تسک گروهی را نمیتوان به بیشتر از 5 نفر اختصاص داد!");
+            });
         });
     }
 }

@@ -6,6 +6,8 @@ public record UserTokenDetailsDto(
     string RefreshTokenHash,
     DateTime CreatedAt,
     DateTime LastUsedAt,
+    DateTime ExpiredAt,
+    string DeviceId,
     string UserIp,
     string userAgent
 );

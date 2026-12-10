@@ -14,5 +14,5 @@ public class TaskInfoController(ISender sender)
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<TaskInfoDetailsDto>> GetById([FromRoute] long taskInfoId, CancellationToken ct)
-        => Ok(await _sender.Send(new GetTaskInfoByIdQuery(taskInfoId), ct));
+        => Ok(await _sender.Send(new GetTaskInfoByIdQuery(taskInfoId, CurrentUserId), ct));
 }

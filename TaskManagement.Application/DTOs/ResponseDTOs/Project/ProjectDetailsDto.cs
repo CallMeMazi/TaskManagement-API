@@ -2,6 +2,9 @@
 
 namespace TaskManagement.Application.DTOs.ResponseDTOs.Project;
 public record ProjectDetailsDto(
+    long Id,
+    long OrgId,
+    long CreatorId,
     string ProjName,
     string projDescription,
     byte ProjProgress,
@@ -11,5 +14,6 @@ public record ProjectDetailsDto(
     DateTime ProjEndAt,
     byte ProjMaxUsers,
     byte ProjMaxTasks,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    DateTime? UpdatedAt
 );

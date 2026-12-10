@@ -61,8 +61,14 @@ public class TaskAssignment : BaseEntity
         }
         else
         {
-            byte totalInProgressTime = Convert.ToByte(DateTime.Now.Hour - LastStartedAt!.Value.Hour);
-            IncreaseTotalTimeSpent(totalInProgressTime);
+            var elapsedHours = (byte)Math.Clamp(
+                (int)Math.Round((DateTime.Now - LastStartedAt!.Value).TotalHours),
+                0,
+                24
+            );
+
+            if (elapsedHours > 0)
+                IncreaseTotalTimeSpent(elapsedHours);
         }
 
         UpdatedAt = DateTime.Now;

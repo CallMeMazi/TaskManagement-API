@@ -26,7 +26,7 @@ public class CreateProjectValidator
         When(x => x.UserIds is not null && x.UserIds.Any(), () =>
         {
             RuleFor(x => x.UserIds).Must(x => x!.Distinct().Count() == x!.Count).WithMessage("آیدی تکراری در لیست وجود دارد!")
-                .Must((x, ids) => ids!.Count == x.MaxUser).WithMessage("ایدی های وارد شده بیشتر از تعداد حداگثر کارکنان است!");
+                .Must((x, ids) => ids!.Count <= x.MaxUser).WithMessage("ایدی های وارد شده بیشتر از تعداد حداگثر کارکنان است!");
 
             RuleForEach(x => x.UserIds).ValidateId();
         });

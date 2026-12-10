@@ -12,6 +12,7 @@ using TaskManagement.Application.Features.Organization.Command.RemoveUserFromOrg
 using TaskManagement.Application.Features.Organization.Command.UpdateOrg;
 using TaskManagement.Application.Features.Organization.Query.GetOrgByCode;
 using TaskManagement.Application.Features.Organization.Query.GetOrgById;
+using TaskManagement.Application.DTOs.ResponseDTOs.Organization;
 using TaskManagement.WebConfig.API;
 using TaskManagenemt.API.RequestModels.Organization;
 
@@ -25,14 +26,14 @@ public class OrganizationController(ISender sender)
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrgDetailsDto>> GetById([FromRoute] long orgId, CancellationToken ct)
-        => Ok(await _sender.Send(new GetOrgByIdQuery(orgId), ct));
+        => Ok(await _sender.Send(new GetOrgByIdQuery(orgId, CurrentUserId), ct));
 
     [HttpGet("code/{orgCode}")]
     [ProducesResponseType<OrgDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrgDetailsDto>> GetByCode([FromRoute] string orgCode, CancellationToken ct)
-        => Ok(await _sender.Send(new GetOrgByCodeQuery(orgCode), ct));
+        => Ok(await _sender.Send(new GetOrgByCodeQuery(orgCode, CurrentUserId), ct));
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -121,7 +122,7 @@ public class OrganizationController(ISender sender)
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> AddMember([FromRoute] long orgId, [FromBody] AddUserToOrgRequest request, CancellationToken ct)
     {
-        await _sender.Send(new AddUserToOrgCommand(request.UserId, orgId), ct);
+        await _sender.Send(new AddUserToOrgCommand(request.UserId, orgId, CurrentUserId), ct);
 
         return NoContent();
     }

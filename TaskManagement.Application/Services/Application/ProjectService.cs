@@ -4,7 +4,6 @@ using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
-using TaskManagement.Common.Classes;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Enums.Roles;
@@ -26,12 +25,19 @@ public class ProjectService : IProjectService
     }
 
     // Query methods
-    public async Task<ProjectDetailsDto> GetProjectByIdAsync(long projId, CancellationToken ct)
+    public async Task<ProjectDetailsDto> GetProjectByIdAsync(long projId, long userId, CancellationToken ct)
     {
         var project = await _uow.Project.GetByIdAsync(projId, false, ct);
 
         if (project.IsNullParameter())
             throw new NotFoundException("پروژه ای با این شناسه یافت نشد!");
+
+        var isMember = await _uow.OrganizationMemberShip.IsEntityExistByFilterAsync(
+            m => m.OrgId == project!.OrgId && m.UserId == userId,
+            ct
+        );
+        if (!isMember)
+            throw new ForbiddenException("شما به این پروژه دسترسی ندارید!");
 
         var projectDto = _common.Mapper.Map<ProjectDetailsDto>(project);
 
@@ -219,6 +225,7 @@ public class ProjectService : IProjectService
 
         var projectMemberShip = project.ProjMember.FirstOrDefault(pm =>
             pm.UserId == command.UserId
+            && pm.ProjId == command.ProjId
             && (pm.Role == ProjectRole.Admin || pm.Role == ProjectRole.Member)
         );
         if (projectMemberShip.IsNullParameter())
@@ -284,7 +291,7 @@ public class ProjectService : IProjectService
                 throw new ConflictException($"کاربر با شناسه {invalId} در سازمان وجود ندارد!");
 
             var projectMembers = userIds
-                .Select(u => new ProjectMemberShip(projId, u, ProjectRole.Member))
+                .Select(u => new ProjectMemberShip(u, projId, ProjectRole.Member))
                 .ToList();
 
             await _uow.ProjectMemberShip.AddRangeAsync(projectMembers, ct);

@@ -24,23 +24,27 @@ public class OrganizationService : IOrganizationService
     }
 
     // Query methods
-    public async Task<OrgDetailsDto> GetOrgByIdAsync(long id, CancellationToken ct)
+    public async Task<OrgDetailsDto> GetOrgByIdAsync(long id, long userId, CancellationToken ct)
     {
         var org = await _uow.Organization.GetByIdAsync(id, false, ct);
 
         if (org.IsNullParameter())
             throw new NotFoundException("سازمانی با این شناسه یافت نشد!");
 
+        await EnsureOrgMembershipAsync(id, userId, ct);
+
         var orgDto = _common.Mapper.Map<OrgDetailsDto>(org);
 
         return orgDto;
     }
-    public async Task<OrgDetailsDto> GetOrgByCodeAsync(string orgCode, CancellationToken ct)
+    public async Task<OrgDetailsDto> GetOrgByCodeAsync(string orgCode, long userId, CancellationToken ct)
     {
         var org = await _uow.Organization.GetByFilterAsync(o => o.OrgCode == orgCode, false, ct);
 
         if (org.IsNullParameter())
             throw new NotFoundException("سازمانی با این کد یافت نشد!");
+
+        await EnsureOrgMembershipAsync(org!.Id, userId, ct);
 
         var orgDto = _common.Mapper.Map<OrgDetailsDto>(org);
 
@@ -95,7 +99,7 @@ public class OrganizationService : IOrganizationService
         // Delete All Tasks By ProjectId (SP)
         // Delete All TaskAssignments By ProjectId (SP)
         // Delete All TaslInfos By TaskId (SP)
-        await _uow.User.SoftDeleteUserSpAsync(org.Id, ct);
+        await _uow.Organization.SoftDeleteOrgSpAsync(org.Id, ct);
     }
     public async System.Threading.Tasks.Task ChangeOrgActivityAsync(ChangeActivityOrgAppDto command, CancellationToken ct)
     {
@@ -134,6 +138,7 @@ public class OrganizationService : IOrganizationService
 
         var orgMemberShip = await _uow.OrganizationMemberShip.GetByFilterAsync(om =>
             om.UserId == command.UserId
+            && om.OrgId == command.OrgId
             && (om.Role == OrganizationRole.Admin || om.Role == OrganizationRole.Member)
         );
         if (orgMemberShip.IsNullParameter())
@@ -206,6 +211,15 @@ public class OrganizationService : IOrganizationService
         orgMemberShip!.ChangeUserOrgRole(OrganizationRole.Member);
     }
 
+    private async System.Threading.Tasks.Task EnsureOrgMembershipAsync(long orgId, long userId, CancellationToken ct)
+    {
+        var isMember = await _uow.OrganizationMemberShip.IsEntityExistByFilterAsync(
+            m => m.OrgId == orgId && m.UserId == userId,
+            ct);
+
+        if (!isMember)
+            throw new ForbiddenException("شما به این سازمان دسترسی ندارید!");
+    }
     private async System.Threading.Tasks.Task CreateOrgMemberShipAsync(long orgId, long userId, OrganizationRole role, CancellationToken ct)
     {
         var orgMemberShip = new OrganizationMemberShip(orgId, userId, role);
