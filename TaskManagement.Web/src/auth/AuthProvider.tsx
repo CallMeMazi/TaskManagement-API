@@ -1,0 +1,150 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { authApi, setSessionExpiredHandler, tokenStore } from "../lib/api";
+import type { UserDetails } from "../types/api";
+
+type AuthStatus = "loading" | "authenticated" | "anonymous";
+
+interface LoginInput {
+  mobileNumber: string;
+  password: string;
+}
+
+interface RegisterInput {
+  mobileNumber: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  firstName: string;
+  lastName: string;
+}
+
+interface AuthContextValue {
+  user: UserDetails | null;
+  status: AuthStatus;
+  login: (input: LoginInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  endLocalSession: () => void;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<UserDetails | null>(null);
+  const [status, setStatus] = useState<AuthStatus>(() =>
+    tokenStore.getAccess() ? "loading" : "anonymous",
+  );
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!tokenStore.getAccess()) {
+      setStatus("anonymous");
+      return;
+    }
+
+    authApi
+      .me()
+      .then((profile) => {
+        if (cancelled) return;
+        setUser(profile);
+        setStatus("authenticated");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        tokenStore.clear();
+        setUser(null);
+        setStatus("anonymous");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setUser(null);
+      setStatus("anonymous");
+      queryClient.clear();
+      toast.error("نشست شما منقضی شد", { description: "برای ادامه دوباره وارد شوید." });
+    });
+
+    return () => setSessionExpiredHandler(null);
+  }, [queryClient]);
+
+  const login = useCallback(async (input: LoginInput) => {
+    const tokens = await authApi.login(input);
+    tokenStore.set(tokens);
+    try {
+      const profile = await authApi.me();
+      setUser(profile);
+      setStatus("authenticated");
+    } catch (error) {
+      tokenStore.clear();
+      setUser(null);
+      setStatus("anonymous");
+      throw error;
+    }
+  }, []);
+
+  const register = useCallback(async (input: RegisterInput) => {
+    const tokens = await authApi.signup(input);
+    tokenStore.set(tokens);
+    try {
+      const profile = await authApi.me();
+      setUser(profile);
+      setStatus("authenticated");
+    } catch (error) {
+      tokenStore.clear();
+      setUser(null);
+      setStatus("anonymous");
+      throw error;
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
+    await authApi.logout();
+    tokenStore.clear();
+    setUser(null);
+    setStatus("anonymous");
+    queryClient.clear();
+  }, [queryClient]);
+
+  const refreshUser = useCallback(async () => {
+    const profile = await authApi.me();
+    setUser(profile);
+  }, []);
+
+  const endLocalSession = useCallback(() => {
+    tokenStore.clear();
+    setUser(null);
+    setStatus("anonymous");
+    queryClient.clear();
+  }, [queryClient]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ user, status, login, register, logout, refreshUser, endLocalSession }),
+    [user, status, login, register, logout, refreshUser, endLocalSession],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used inside AuthProvider");
+  return context;
+}

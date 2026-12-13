@@ -1,15 +1,21 @@
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
+using System.Text.Json.Serialization;
 using Serilog;
-using TaskManagement.Application.Registration;
 using TaskManagement.Common.Settings;
-using TaskManagement.Infrastructure.Registration;
 using TaskManagement.WebConfig.Registeration;
+using TaskManagement.WebConfig.Serialization;
+using TaskManagement.Infrastructure;
+using TaskManagement.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Register System Configs And Services
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new LongAsStringJsonConverter());
+    options.JsonSerializerOptions.Converters.Add(new NullableLongAsStringJsonConverter());
+    options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.AllowReadingFromString;
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi(options =>
 {
@@ -17,15 +23,25 @@ builder.Services.AddOpenApi(options =>
     {
         document.Components ??= new();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-
         document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
             BearerFormat = "JWT"
         };
-
         return Task.CompletedTask;
+    });
+});
+
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        if (allowedOrigins.Length > 0)
+            policy.WithOrigins(allowedOrigins);
+
+        policy.AllowAnyHeader().AllowAnyMethod();
     });
 });
 
@@ -35,7 +51,6 @@ builder.Services.RegisterAllApplicationLayerConfiguration()
 
 var appSettings = builder.Configuration.GetSection("AppSettings").Get<AppSettings>()
     ?? throw new InvalidOperationException("The 'AppSettings' configuration section was not found.");
-
 builder.Services.RegisterJwtBearer(appSettings);
 builder.Services.RegisterExceptionHandlersAndServices();
 builder.Host.RegisterSerilog(builder.Services);
@@ -44,19 +59,19 @@ var app = builder.Build();
 
 app.Services.CompileAutoMapperConfiguration();
 app.UseApplicationExceptionHandler();
-
-// System Midlewares
 app.MapOpenApi();
 app.MapScalarApiReference();
-app.UseHttpsRedirection();
+app.UseCors("Frontend"); 
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-try
-{
-    app.Run();
+try 
+{ 
+    app.Run(); 
 }
-finally
-{
-    Log.CloseAndFlush();
+finally 
+{ 
+    Log.CloseAndFlush(); 
 }
