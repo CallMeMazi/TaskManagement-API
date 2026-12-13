@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TaskManagement.Application.DTOs.ResponseDTOs.Task;
 using TaskManagement.Application.Features.Task.Command.AssignUserToTask;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskActivity;
+using TaskManagement.Application.Features.Task.Command.ChangeTaskPriority;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskProgress;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskStatus;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskType;
@@ -13,6 +14,7 @@ using TaskManagement.Application.Features.Task.Command.RemoveUserFromTask;
 using TaskManagement.Application.Features.Task.Command.StartTask;
 using TaskManagement.Application.Features.Task.Command.UpdateTask;
 using TaskManagement.Application.Features.Task.Query.GetTaskById;
+using TaskManagement.Domain.Enums.Priority;
 using TaskManagement.WebConfig.API;
 using TaskManagenemt.API.RequestModels.Task;
 
@@ -44,7 +46,8 @@ public class TaskController(ISender sender)
             request.TaskDescription,
             request.TaskType,
             request.TaskDeadLine,
-            request.UserIds ?? []),
+            request.UserIds ?? [],
+            request.Priority),
             ct
         );
 
@@ -149,6 +152,22 @@ public class TaskController(ISender sender)
     public async Task<IActionResult> ChangeProgress([FromRoute] long taskId, [FromBody] ChangeTaskProgressRequest request, CancellationToken ct)
     {
         await _sender.Send(new ChangeTaskProgressCommand(CurrentUserId, taskId, request.TaskProgress), ct);
+
+        return NoContent();
+    }
+
+    [HttpPut("{taskId:long}/priority")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ChangePriority(
+        [FromRoute] long taskId,
+        [FromBody] ChangeTaskPriorityRequest request,
+        CancellationToken ct)
+    {
+        await _sender.Send(new ChangeTaskPriorityCommand(CurrentUserId, taskId, request.Priority), ct);
 
         return NoContent();
     }

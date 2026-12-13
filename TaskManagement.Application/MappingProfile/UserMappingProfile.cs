@@ -7,15 +7,14 @@ using TaskManagement.Application.Features.User.Command.DeleteUser;
 using TaskManagement.Application.Features.User.Command.UpdateUser;
 using TaskManagement.Domain.Entities.BaseEntities;
 
-namespace TaskManagement.Application.MappingProfile.UserProfile;
+namespace TaskManagement.Application.MappingProfile;
 
 public class UserMappingProfile : Profile
 {
     public UserMappingProfile()
     {
-        // Command DTOs
-        CreateMap<CreateUserAppDto, User>().ConstructUsing((src, context) =>
-        new User(
+        // Write Mappings
+        CreateMap<CreateUserAppDto, User>().ConstructUsing((src, context) => new User(
             src.MobileNumber,
             src.Email,
             (string)context.Items[nameof(User.PasswordHash)],
@@ -23,7 +22,7 @@ public class UserMappingProfile : Profile
             src.LastName
         )).ForAllMembers(opt => opt.Ignore());
 
-        // Query DTOs
+        // Read Mappings
         CreateMap<User, UserDetailsDto>();
 
         // MediatR Mappping

@@ -2,7 +2,7 @@
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Common.Settings;
 
-namespace TaskManagement.Infrastructure.Services;
+namespace TaskManagement.Infrastructure.Services.CommonService;
 public class CommonService : ICommonService
 {
     public AppSettings AppSettings { get; private set; }

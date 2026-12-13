@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManagement.Domain.Entities.BaseEntities;
 
 namespace TaskManagement.Infrastructure.Persistence.Configurations.BaseEntityConfiguration;
-public class OrganozationInvitationConfiguration : IBaseConfiguration<OrganizationInvitation>
+public class OrganizationInvitationConfiguration : IBaseConfiguration<OrganizationInvitation>
 {
     public void Configure(EntityTypeBuilder<OrganizationInvitation> builder)
     {

@@ -6,7 +6,7 @@ using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Enums.Types.Application;
 using DomainTask = TaskManagement.Domain.Entities.BaseEntities.Task;
 
-namespace TaskManagement.Infrastructure.Services;
+namespace TaskManagement.Infrastructure.Services.CommonService;
 
 // Custom snowflake generator.
 public class IdGeneratorService : IIdGeneratorService

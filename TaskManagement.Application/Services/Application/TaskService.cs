@@ -7,6 +7,7 @@ using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Classes;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
+using TaskManagement.Domain.Enums.Priority;
 using TaskManagement.Domain.Enums.Types.Application;
 using TaskManagement.Domain.Interface.Services;
 
@@ -155,6 +156,16 @@ public class TaskService : ITaskService
         await _taskDomainService.EnsureCanChangeTaskTypeAsync(task!, command.UserId, ct);
 
         task!.ChangeTaskType();
+    }
+    public async System.Threading.Tasks.Task ChangeTaskPriorityAsync(ChangeTaskPriorityAppDto command, CancellationToken ct)
+    {
+        var task = await _uow.Task.GetByIdAsync(command.TaskId, true, ct);
+        if (task.IsNullParameter())
+            throw new NotFoundException("شناسه تسک نامعتبر است!");
+
+        await _taskDomainService.EnsureUserHasAdminRoleAsync(task!, command.UserId, ct);
+
+        task!.ChangeTaskPriority(command.Priority);
     }
     // Task Assignment methods
     public async System.Threading.Tasks.Task AssignUserToTaskAsync(AddRemoveUserTaskAppDto command, CancellationToken ct)

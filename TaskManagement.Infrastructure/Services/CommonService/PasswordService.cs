@@ -3,7 +3,7 @@ using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Classes;
 
-namespace TaskManagement.Infrastructure.Services;
+namespace TaskManagement.Infrastructure.Services.CommonService;
 
 public class PasswordService : IPasswordService
 {

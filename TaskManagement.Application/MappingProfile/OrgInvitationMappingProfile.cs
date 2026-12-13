@@ -6,15 +6,15 @@ using TaskManagement.Application.Features.Invitation.Command.GenerateInviteLinkB
 using TaskManagement.Application.Features.Invitation.Command.RevokeInvitation;
 using TaskManagement.Domain.Entities.BaseEntities;
 
-namespace TaskManagement.Application.MappingProfile.InvitationProfile;
+namespace TaskManagement.Application.MappingProfile;
 public class OrgInvitationMappingProfile : Profile
 {
     public OrgInvitationMappingProfile()
     {
-        // Query DTOs
+        // Read Mappings
         CreateMap<OrganizationInvitation, OrgInvitationDetailsDto>();
 
-        // MediatR Mapping
+        // MediatR Mappings
         CreateMap<GenerateInviteLinkByUserIdCommand, CreateOrgInvitatoinAppDto>();
         CreateMap<AcceptInvitationCommand, AcceptOrgInvitationAppDto>();
         CreateMap<RevokeInvitationCommand, RevokeOrgInvitationAppDto>();

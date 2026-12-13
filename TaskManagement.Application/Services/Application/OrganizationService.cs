@@ -120,6 +120,16 @@ public class OrganizationService : IOrganizationService
     // Org MemberShip methods
     public async System.Threading.Tasks.Task AddUserToOrgAsync(AddUserOrgAppDto command, CancellationToken ct)
     {
+        var org = await _uow.Organization.GetOrgByIdWithMembersAsync(command.OrgId, false, ct);
+        if (org.IsNullParameter())
+            throw new NotFoundException("سازمانی با این شناسه یافت نشد!");
+
+        if (command.RequesterId is not null && org!.OwnerId != command.RequesterId)
+            throw new ForbiddenException("فقط مالک سازمان می‌تواند اعضا را اضافه کند!");
+
+        if (org!.Members.Count >= org.MaxUsers)
+            throw new ConflictException("ظرفیت سازمان تکمیل شده است!");
+
         await _orgDomainService.EnsureCanUserAddToOrgAsync(command.OrgId, command.UserId, ct);
 
         await CreateOrgMemberShipAsync(command.OrgId, command.UserId, OrganizationRole.Member, ct);

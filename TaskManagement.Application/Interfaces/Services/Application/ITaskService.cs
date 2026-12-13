@@ -1,5 +1,6 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.Task;
 using TaskManagement.Application.DTOs.ResponseDTOs.Task;
+using TaskManagement.Domain.Enums.Priority;
 
 namespace TaskManagement.Application.Interfaces.Services.Application;
 public interface ITaskService
@@ -9,6 +10,7 @@ public interface ITaskService
     Task ChangeTaskActivityAsync(ChangeTaskActivityAppDto command, CancellationToken ct);
     Task ChangeTaskProgressAsync(ChangeTaskProgressAppDto command, CancellationToken ct);
     Task ChangeTaskTypeAsync(UserTaskAppDto command, CancellationToken ct);
+    Task ChangeTaskPriorityAsync(ChangeTaskPriorityAppDto command, CancellationToken ct);
     Task<long> CreateTaskAsync(CreateTaskAppDto command, CancellationToken ct);
     Task DeadTaskAsync(UserTaskAppDto command, CancellationToken ct);
     Task EndTaskAsync(UserTaskAppDto command, CancellationToken ct);

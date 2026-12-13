@@ -1,4 +1,5 @@
-﻿using TaskManagement.Domain.Enums.Types.Application;
+﻿using TaskManagement.Domain.Enums.Priority;
+using TaskManagement.Domain.Enums.Types.Application;
 
 namespace TaskManagement.Application.DTOs.RequestDTOs.Task;
 public record CreateTaskAppDto(
@@ -8,5 +9,6 @@ public record CreateTaskAppDto(
     string TaskDescription,
     TaskType TaskType,
     DateTime TaskDeadLine,
-    List<long> UserIds
+    List<long> UserIds,
+    TaskPriority Priority = TaskPriority.Medium
 );

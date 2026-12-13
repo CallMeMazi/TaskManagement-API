@@ -7,19 +7,17 @@ using TaskManagement.Application.Features.UserToken.Command.LogoutUser;
 using TaskManagement.Application.Features.UserToken.Command.RefreshUserToken;
 using TaskManagement.Application.Features.UserToken.Command.RevokeAllTokensExceptCurrentByUserId;
 using TaskManagement.Application.Features.UserToken.Command.RevokeTokenByDeviceId;
-using TaskManagement.Application.Features.UserToken.Query.ValidateAccessToken;
 using TaskManagement.Domain.Entities.BaseEntities;
 
-namespace TaskManagement.Application.MappingProfile.UserTokenProfile;
+namespace TaskManagement.Application.MappingProfile;
 public class UserTokenMappingProfile : Profile
 {
     public UserTokenMappingProfile()
     {
-        // Query DTOs
+        // Read Mappings
         CreateMap<UserToken, UserTokenDetailsDto>();
 
-        // MediatR Mapping
-        CreateMap<ValidateAcceessTokenQuery, ValidateUserTokenAppDto>();
+        // MediatR Mappings
         CreateMap<LoginUserCommand, LoginUserAppDto>();
         CreateMap<LogoutUserCommand, LogoutUserAppDto>();
         CreateMap<RefreshUserTokenCommand, RefreshUserTokenAppDto>();

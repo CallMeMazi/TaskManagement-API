@@ -17,6 +17,7 @@ public static class AuditActions
     public const string TaskAssigned = "Task.Assigned";
     public const string TaskUnassigned = "Task.Unassigned";
     public const string TaskStatusChanged = "Task.StatusChanged";
+    public const string TaskPriorityChanged = "Task.PriorityChanged";
     public const string TaskStarted = "Task.Started";
     public const string TaskEnded = "Task.Ended";
     public const string TaskActivated = "Task.Activated";

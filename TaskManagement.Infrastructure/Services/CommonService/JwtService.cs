@@ -12,7 +12,7 @@ using TaskManagement.Common.Classes;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Common.Settings;
 
-namespace TaskManagement.Infrastructure.Services;
+namespace TaskManagement.Infrastructure.Services.CommonService;
 
 public class JwtService : IJwtService
 {

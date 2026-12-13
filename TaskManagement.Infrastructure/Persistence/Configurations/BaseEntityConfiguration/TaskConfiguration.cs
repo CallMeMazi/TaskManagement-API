@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TaskManagement.Domain.Enums.Priority;
 
 namespace TaskManagement.Infrastructure.Persistence.Configurations.BaseEntityConfiguration;
 public class TaskConfiguration : IBaseConfiguration<Domain.Entities.BaseEntities.Task>
@@ -32,6 +33,11 @@ public class TaskConfiguration : IBaseConfiguration<Domain.Entities.BaseEntities
         builder.Property(t => t.TaskStatus)
             .IsRequired()
             .HasColumnType("tinyint");
+
+        builder.Property(t => t.Priority)
+            .IsRequired()
+            .HasColumnType("tinyint")
+            .HasDefaultValue(TaskPriority.Medium);
 
         builder.Property(t => t.TaskDeadline)
             .IsRequired()

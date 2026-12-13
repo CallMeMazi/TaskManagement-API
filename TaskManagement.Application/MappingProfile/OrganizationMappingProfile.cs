@@ -12,14 +12,13 @@ using TaskManagement.Application.Features.Organization.Command.RemoveUserFromOrg
 using TaskManagement.Application.Features.Organization.Command.UpdateOrg;
 using TaskManagement.Domain.Entities.BaseEntities;
 
-namespace TaskManagement.Application.MappingProfile.OrganizationProfile;
+namespace TaskManagement.Application.MappingProfile;
 public class OrganizationMappingProfile : Profile
 {
     public OrganizationMappingProfile()
     {
-        // Command DTOs
-        CreateMap<CreateOrgAppDto, Organization>().ConstructUsing(src =>
-        new Organization(
+        // Write Mappings
+        CreateMap<CreateOrgAppDto, Organization>().ConstructUsing(src => new Organization(
             src.OrgName,
             src.SecondOrgName,
             src.OwnerId,
@@ -27,10 +26,10 @@ public class OrganizationMappingProfile : Profile
             src.MaxUser
         )).ForAllMembers(opt => opt.Ignore());
 
-        // Query DTOs
+        // Read Mappings
         CreateMap<Organization, OrgDetailsDto>();
-
-        // MediatR Mapping
+        
+        // MediatR Mappings
         CreateMap<CreateOrgCommand, CreateOrgAppDto>();
         CreateMap<UpdateOrgCommand, UpdateOrgAppDto>();
         CreateMap<DeleteOrgCommand, DeleteOrgAppDto>();

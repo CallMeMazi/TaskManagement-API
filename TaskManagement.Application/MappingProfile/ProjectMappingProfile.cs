@@ -13,14 +13,13 @@ using TaskManagement.Application.Features.Project.Command.RemoveUserFromProject;
 using TaskManagement.Application.Features.Project.Command.UpdateProject;
 using TaskManagement.Domain.Entities.BaseEntities;
 
-namespace TaskManagement.Application.MappingProfile.ProjectProfile;
+namespace TaskManagement.Application.MappingProfile;
 public class ProjectMappingProfile : Profile
 {
     public ProjectMappingProfile()
     {
-        // Command DTOs
-        CreateMap<CreateProjectAppDto, Project>().ConstructUsing(src =>
-        new Project(
+        // Write Mappings
+        CreateMap<CreateProjectAppDto, Project>().ConstructUsing(src => new Project(
             src.ProjName,
             src.ProjDescription,
             src.OrgId,
@@ -29,10 +28,10 @@ public class ProjectMappingProfile : Profile
             src.MaxTask
         )).ForAllMembers(opt => opt.Ignore());
 
-        // Query DTOs
+        // Read Mappings
         CreateMap<Project, ProjectDetailsDto>();
 
-        // MediatR Mapping
+        // MediatR Mappings
         CreateMap<CreateProjectCommand, CreateProjectAppDto>();
         CreateMap<UpdateProjectCommand, UpdateProjectAppDto>();
         CreateMap<DeleteProjectCommand, UserProjectAppDto>();

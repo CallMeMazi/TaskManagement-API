@@ -3,6 +3,7 @@ using TaskManagement.Application.DTOs.RequestDTOs.Task;
 using TaskManagement.Application.DTOs.ResponseDTOs.Task;
 using TaskManagement.Application.Features.Task.Command.AssignUserToTask;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskActivity;
+using TaskManagement.Application.Features.Task.Command.ChangeTaskPriority;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskProgress;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskStatus;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskType;
@@ -13,26 +14,26 @@ using TaskManagement.Application.Features.Task.Command.RemoveUserFromTask;
 using TaskManagement.Application.Features.Task.Command.StartTask;
 using TaskManagement.Application.Features.Task.Command.UpdateTask;
 
-namespace TaskManagement.Application.MappingProfile.TaskProfile;
+namespace TaskManagement.Application.MappingProfile;
 public class TaskMappingProfile : Profile
 {
     public TaskMappingProfile()
     {
-        // Command DTOs
-        CreateMap<CreateTaskAppDto, Domain.Entities.BaseEntities.Task>().ConstructUsing(src =>
-        new Domain.Entities.BaseEntities.Task(
+        // Write Mappings
+        CreateMap<CreateTaskAppDto, Domain.Entities.BaseEntities.Task>().ConstructUsing(src => new Domain.Entities.BaseEntities.Task(
             src.ProjId,
             src.UserId,
             src.TaskName,
             src.TaskDescription,
             src.TaskType,
-            src.TaskDeadLine
+            src.TaskDeadLine,
+            src.Priority
         )).ForAllMembers(opt => opt.Ignore());
 
-        // Query DTOs
+        // Read Mappings
         CreateMap<Domain.Entities.BaseEntities.Task, TaskDetailsDto>();
 
-        // MediatR Mapping
+        // MediatR Mappings
         CreateMap<CreateTaskCommand, CreateTaskAppDto>();
         CreateMap<UpdateTaskCommand, UpdateTaskAppDto>();
         CreateMap<DeleteTaskCommand, UserTaskAppDto>();
@@ -44,5 +45,6 @@ public class TaskMappingProfile : Profile
         CreateMap<RemoveUserFromTaskCommand, AddRemoveUserTaskAppDto>();
         CreateMap<StartTaskCommand, UserTaskAppDto>();
         CreateMap<EndTaskCommand, UserTaskAppDto>();
+        CreateMap<ChangeTaskPriorityCommand, ChangeTaskPriorityAppDto>();
     }
 }

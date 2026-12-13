@@ -4,14 +4,13 @@ using TaskManagement.Application.DTOs.ResponseDTOs.TaskInfo;
 using TaskManagement.Application.Features.Task.Command.EndTask;
 using TaskManagement.Domain.Entities.BaseEntities;
 
-namespace TaskManagement.Application.MappingProfile.TaskInfoProfile;
+namespace TaskManagement.Application.MappingProfile;
 public class TaskInfoMappingProfile : Profile
 {
     public TaskInfoMappingProfile()
     {
-        // Command DTOs
-        CreateMap<TaskAssignment, TaskInfo>().ConstructUsing((src, context) =>
-        new TaskInfo(
+        // Write Mappings
+        CreateMap<TaskAssignment, TaskInfo>().ConstructUsing((src, context) => new TaskInfo(
             src.TaskId,
             src.UserId,
             src.Id,
@@ -20,10 +19,10 @@ public class TaskInfoMappingProfile : Profile
             DateTime.Now
         )).ForAllMembers(opt => opt.Ignore());
 
-        // Query DTOs
+        // Read Mappings
         CreateMap<TaskInfo, TaskInfoDetailsDto>();
 
-        // MediatR Mapping
+        // MediatR Mappings
         CreateMap<EndTaskCommand, CreateTaskInfoAppDto>();
     }
 }

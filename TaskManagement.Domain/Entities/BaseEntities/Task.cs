@@ -1,4 +1,5 @@
 ﻿using TaskManagement.Common.Helpers;
+using TaskManagement.Domain.Enums.Priority;
 using TaskManagement.Domain.Enums.Statuses;
 using TaskManagement.Domain.Enums.Types.Application;
 using TaskManagement.Domain.Utilities.Exceptions;
@@ -13,6 +14,7 @@ public class Task : BaseEntity
     public bool IsActive { get; private set; } = true;
     public TaskType TaskType { get; private set; }
     public TaskStatusType TaskStatus { get; private set; } = TaskStatusType.InProgress;
+    public TaskPriority Priority { get; private set; } = TaskPriority.Medium;
     public DateTime TaskDeadline { get; private set; }
     public byte TaskProgress { get; private set; }
     public byte[] RowVersion { get; private set; }
@@ -29,7 +31,8 @@ public class Task : BaseEntity
 
     private Task() { }
     public Task(long projId, long creatorId, string taskName
-        , string taskDescription, TaskType taskType, DateTime taskDeadline)
+        , string taskDescription, TaskType taskType, DateTime taskDeadline,
+        TaskPriority priority = TaskPriority.Medium)
     {
         ValidateTaskCreating(projId, creatorId, taskName, taskDescription, taskDeadline);
 
@@ -39,6 +42,7 @@ public class Task : BaseEntity
         TaskDescription = taskDescription;
         TaskType = taskType;
         TaskDeadline = taskDeadline;
+        Priority = priority;
     }
 
 
@@ -136,6 +140,21 @@ public class Task : BaseEntity
     public void ChangeTaskType()
     {
         TaskType = TaskType == TaskType.Single ? TaskType.Group : TaskType.Single;
+
+        UpdatedAt = DateTime.Now;
+    }
+    public void ChangeTaskPriority(TaskPriority priority)
+    {
+        if (Priority == priority)
+            return;
+
+        if (!Enum.IsDefined(priority))
+            throw new DomainValidationFailureException("مقدار اولویت تسک نامعتبر است!");
+
+        if (TaskStatus is TaskStatusType.Cancel or TaskStatusType.Finished)
+            throw new DomainValidationFailureException("نمیتوانید اولویت تسکی که به پایان رسیده را ویرایش کنید!");
+
+        Priority = priority;
 
         UpdatedAt = DateTime.Now;
     }

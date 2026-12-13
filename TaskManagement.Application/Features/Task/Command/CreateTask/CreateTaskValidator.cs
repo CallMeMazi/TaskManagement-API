@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using TaskManagement.Application.Extentions;
+using TaskManagement.Domain.Enums.Priority;
 using TaskManagement.Domain.Enums.Types.Application;
 
 namespace TaskManagement.Application.Features.Task.Command.CreateTask;
@@ -20,6 +21,8 @@ public class CreateTaskValidator
 
         RuleFor(x => x.TaskType).NotEmpty().WithMessage("مقدار نوع تسک نمیتواند خالی باشد!")
             .IsInEnum().WithMessage("مقدار نوع تسک نامعتبر است!");
+
+        RuleFor(x => x.Priority).IsInEnum().WithMessage("مقدار اولویت تسک نامعتبر است!");
 
         RuleFor(x => x.TaskDeadLine).NotEmpty().WithMessage("زمان پایان تسک نمیتواند خالی باشد!")
             .GreaterThan(DateTime.Now).WithMessage("زمان پایان تسک نامعتبر است!");

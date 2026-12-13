@@ -6,7 +6,7 @@ using TaskManagement.Application.Utilities.Helpers;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.LogEntities;
 
-namespace TaskManagement.Infrastructure.Services;
+namespace TaskManagement.Infrastructure.Services.CommonService;
 
 public class AuditLogService(
     IAuditQueue queue,
