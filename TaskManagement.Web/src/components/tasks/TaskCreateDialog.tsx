@@ -50,22 +50,25 @@ export function TaskCreateDialog({
   });
 
   useEffect(() => {
-    if (!open) {
-      seeded.current = false;
-      return;
-    }
-    if (seeded.current || members.length === 0) return;
-    seeded.current = true;
-    const mine = members.find((member) => member.userId === user?.id);
+    if (open) return;
+    seeded.current = false;
+    setFormError(null);
     form.reset({
       taskName: "",
       taskDescription: "",
       taskDeadLine: defaultDeadlineInput(),
       taskType: "0",
       priority: "2",
-      userIds: mine ? [mine.userId] : [members[0].userId],
+      userIds: [],
     });
-    setFormError(null);
+  }, [open, form]);
+
+  useEffect(() => {
+    if (!open || seeded.current || members.length === 0) return;
+    seeded.current = true;
+    if (form.getValues("userIds").length > 0) return;
+    const mine = members.find((member) => member.userId === user?.id);
+    form.setValue("userIds", mine ? [mine.userId] : [members[0].userId], { shouldValidate: true });
   }, [open, members, user?.id, form]);
 
   const taskType = form.watch("taskType");

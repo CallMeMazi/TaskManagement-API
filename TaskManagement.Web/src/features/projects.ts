@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { queryClient } from "../lib/queryClient";
 import type {
@@ -24,7 +24,8 @@ export function useProjects(orgId: string | undefined, search = "", status?: Pro
         query: { search: search || undefined, status },
       }),
     enabled: Boolean(orgId),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === (orgId ?? "") ? previousData : undefined,
   });
 }
 

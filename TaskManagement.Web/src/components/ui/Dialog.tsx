@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AlertTriangle, X } from "lucide-react";
 import { toast } from "sonner";
@@ -70,16 +70,20 @@ export function Sheet({
   open,
   onOpenChange,
   children,
+  title = "جزئیات",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
+  title?: string;
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="dialog-overlay" />
         <DialogPrimitive.Content className="sheet-content">
+          <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Description className="sr-only">پنل کناری</DialogPrimitive.Description>
           <DialogPrimitive.Close
             className="absolute end-4 top-4 z-20 grid size-8 place-items-center rounded-lg text-faint transition hover:bg-raised hover:text-ink"
             aria-label="بستن"
@@ -122,6 +126,7 @@ export function ConfirmDialog({
   onConfirm,
   children,
 }: ConfirmDialogProps) {
+  const passwordId = useId();
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -166,9 +171,9 @@ export function ConfirmDialog({
         <form onSubmit={handleSubmit}>
           {children}
           {requirePassword ? (
-            <Field label={passwordLabel} htmlFor="confirm-password" required>
+            <Field label={passwordLabel} htmlFor={passwordId} required>
               <Input
-                id="confirm-password"
+                id={passwordId}
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}

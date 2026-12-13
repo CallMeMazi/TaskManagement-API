@@ -12,6 +12,7 @@ import { SearchField } from "../components/ui/SearchField";
 import { Select } from "../components/ui/Select";
 import { Pager } from "../components/ui/Pager";
 import { EmptyState, ErrorState, ListSkeleton } from "../components/ui/States";
+import { cn } from "../lib/utils";
 import { TaskRow } from "../components/tasks/TaskCard";
 import { TaskDrawer } from "../components/tasks/TaskDrawer";
 
@@ -37,6 +38,7 @@ export function MyTasksPage() {
     page,
     pageSize: 10,
   });
+  const filtered = Boolean(debouncedSearch || status !== "all" || priority !== "all");
 
   function openTask(id: string) {
     const next = new URLSearchParams(params);
@@ -72,7 +74,7 @@ export function MyTasksPage() {
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data && query.data.items.length > 0 ? (
-        <div className="space-y-2.5">
+        <div className={cn("space-y-2.5", query.isPlaceholderData && query.isFetching && "opacity-60")}>
           {query.data.items.map((task) => (
             <TaskRow
               key={task.id}
@@ -96,7 +98,11 @@ export function MyTasksPage() {
         </div>
       ) : (
         <div className="panel">
-          <EmptyState icon={ListTodo} title="تسکی به شما سپرده نشده" description="وقتی در پروژه‌ای مسئول یک تسک شوید، اینجا دیده می‌شود." />
+          <EmptyState
+            icon={ListTodo}
+            title={filtered ? "تسکی با این فیلتر نیست" : "تسکی به شما سپرده نشده"}
+            description={filtered ? "جست‌وجو یا فیلتر را عوض کنید." : "وقتی در پروژه‌ای مسئول یک تسک شوید، اینجا دیده می‌شود."}
+          />
         </div>
       )}
 

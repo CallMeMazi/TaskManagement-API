@@ -62,6 +62,13 @@ export function ProjectPage() {
   const canManage = canManageProjects(org?.myRole);
   const canAddTask = canCreateTask(org?.myRole, myMembership?.role);
   const taskId = params.get("task") ?? undefined;
+  const requestedTab = params.get("tab");
+  const tab =
+    requestedTab === "members"
+      ? "members"
+      : requestedTab === "settings" && canManage
+        ? "settings"
+        : "board";
 
   return (
     <div className="space-y-6">
@@ -96,7 +103,15 @@ export function ProjectPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="board">
+      <Tabs
+        value={tab}
+        onValueChange={(next) => {
+          const nextParams = new URLSearchParams(params);
+          if (next === "board") nextParams.delete("tab");
+          else nextParams.set("tab", next);
+          setParams(nextParams, { replace: true });
+        }}
+      >
         <TabsList className="border-b border-line/80">
           <TabsTrigger value="board">بورد</TabsTrigger>
           <TabsTrigger value="members" count={membersQuery.data?.length}>اعضا</TabsTrigger>
@@ -221,11 +236,11 @@ function ProjectMembers({
             {canManage && member.role !== ProjectRole.Creator ? (
               <div className="flex flex-wrap gap-2">
                 {member.role === ProjectRole.Member ? (
-                  <Button type="button" size="sm" variant="secondary" onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "admin" }), "ادمین پروژه شد")}>ادمین</Button>
+                  <Button type="button" size="sm" variant="secondary" loading={changeRole.isPending && changeRole.variables?.userId === member.userId} onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "admin" }), "ادمین پروژه شد")}>ادمین</Button>
                 ) : (
-                  <Button type="button" size="sm" variant="secondary" onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "member" }), "عضو عادی شد")}>عضو</Button>
+                  <Button type="button" size="sm" variant="secondary" loading={changeRole.isPending && changeRole.variables?.userId === member.userId} onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "member" }), "عضو عادی شد")}>عضو</Button>
                 )}
-                <Button type="button" size="sm" variant="danger" loading={removeMember.isPending} onClick={() => void runAction(() => removeMember.mutateAsync(member.userId), "از پروژه حذف شد")}>حذف</Button>
+                <Button type="button" size="sm" variant="danger" loading={removeMember.isPending && removeMember.variables === member.userId} onClick={() => void runAction(() => removeMember.mutateAsync(member.userId), "از پروژه حذف شد")}>حذف</Button>
               </div>
             ) : null}
           </li>
@@ -253,13 +268,14 @@ function ProjectSettings({
   const changeStatus = useChangeProjectStatus(projectId);
   const remove = useDeleteProject(projectId);
   const [formError, setFormError] = useState<string | null>(null);
-  const [nextProgress, setNextProgress] = useState(String(progress || 1));
+  const [progressDraft, setProgressDraft] = useState<string | null>(null);
+  const nextProgress = progressDraft ?? String(progress || 1);
   const [nextStatus, setNextStatus] = useState<string>("");
   const [statusOpen, setStatusOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const form = useForm<ProjectUpdateValues>({
     resolver: zodResolver(projectUpdateSchema),
-    defaultValues: initial,
+    values: initial,
   });
 
   const transitions = status === ProjectStatus.InProgress
@@ -297,7 +313,7 @@ function ProjectSettings({
       <div className="space-y-4">
         <div className="panel space-y-3 p-5">
           <Field label="پیشرفت پروژه" htmlFor="proj-progress" hint="عدد بین ۱ تا ۱۰۰">
-            <Input id="proj-progress" type="number" min={1} max={100} value={nextProgress} onChange={(event) => setNextProgress(event.target.value)} />
+            <Input id="proj-progress" type="number" min={1} max={100} value={nextProgress} onChange={(event) => setProgressDraft(event.target.value)} />
           </Field>
           <Button
             type="button"
@@ -306,7 +322,9 @@ function ProjectSettings({
             onClick={() => {
               const value = Number(nextProgress);
               if (!Number.isInteger(value) || value < 1 || value > 100) return;
-              void runAction(() => changeProgress.mutateAsync(value), "پیشرفت پروژه ثبت شد");
+              void runAction(() => changeProgress.mutateAsync(value), "پیشرفت پروژه ثبت شد").then((ok) => {
+                if (ok) setProgressDraft(null);
+              });
             }}
           >
             ثبت پیشرفت

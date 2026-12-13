@@ -37,7 +37,7 @@ export function DashboardPage() {
   const dashboard = useDashboard(workspace.activeOrgId ?? undefined);
 
   if (workspace.isLoading) return <PageSkeleton />;
-  if (workspace.isError) return <ErrorState error={new Error("فهرست سازمان‌ها دریافت نشد.")} onRetry={() => workspace.refetch()} />;
+  if (workspace.isError) return <ErrorState error={workspace.error} onRetry={() => workspace.refetch()} />;
 
   if (!workspace.activeOrg) {
     return (

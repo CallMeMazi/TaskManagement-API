@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 export interface Crumb {
@@ -30,7 +29,7 @@ export function PageHeader({
           <nav aria-label="مسیر صفحه" className="mb-3 flex items-center gap-1 overflow-x-auto text-[11px] text-faint">
             {crumbs.map((crumb, index) => (
               <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1 whitespace-nowrap">
-                {index > 0 ? <ChevronLeft className="size-3 text-line-strong" aria-hidden /> : null}
+                {index > 0 ? <span className="px-0.5 text-line-strong" aria-hidden>/</span> : null}
                 {crumb.to ? (
                   <Link to={crumb.to} className="transition hover:text-ink">
                     {crumb.label}

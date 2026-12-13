@@ -12,7 +12,7 @@ import {
   type ProfileValues,
 } from "../lib/schemas";
 import { useChangePassword, useDeleteAccount, useRevokeOtherSessions, useRevokeSession, useSessions, useUpdateProfile } from "../features/users";
-import { faNum, formatDateTime } from "../lib/utils";
+import { describeUserAgent, faNum, formatDateTime } from "../lib/utils";
 import { toastError, toastSuccess } from "../lib/feedback";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -20,7 +20,7 @@ import { Button } from "../components/ui/Button";
 import { Field, Input, PasswordInput } from "../components/ui/Field";
 import { InlineAlert } from "../components/ui/InlineAlert";
 import { ConfirmDialog } from "../components/ui/Dialog";
-import { ErrorState, ListSkeleton } from "../components/ui/States";
+import { ErrorState, ListSkeleton, PageSkeleton } from "../components/ui/States";
 
 export function SettingsPage() {
   usePageTitle("تنظیمات");
@@ -48,7 +48,7 @@ export function SettingsPage() {
     defaultValues: { oldPassword: "", newPassword: "", confirmPassword: "" },
   });
 
-  if (!user) return null;
+  if (!user) return <PageSkeleton />;
 
   return (
     <div className="space-y-8">
@@ -140,7 +140,7 @@ export function SettingsPage() {
                 <li key={session.id} className="flex flex-col gap-3 rounded-xl border border-line/80 px-4 py-3 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] text-ink">
-                      {current ? "این دستگاه" : session.deviceId}
+                      {current ? "این دستگاه" : describeUserAgent(session.userAgent)}
                       {current ? <span className="ms-2 text-brand-bright">فعال</span> : null}
                     </p>
                     <p className="mt-1 truncate text-[11.5px] text-faint" dir="ltr">
@@ -152,7 +152,7 @@ export function SettingsPage() {
                     type="button"
                     size="sm"
                     variant="danger"
-                    loading={revokeSession.isPending}
+                    loading={revokeSession.isPending && revokeSession.variables === session.deviceId}
                     onClick={() =>
                       void revokeSession.mutateAsync(session.deviceId).then(() => {
                         if (current) {

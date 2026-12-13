@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw, type LucideIcon } from "lucide-react";
 import { getErrorMessage } from "../../lib/api";
 import { cn } from "../../lib/utils";
@@ -96,6 +96,30 @@ export function ListSkeleton({ rows = 5, className }: { rows?: number; className
       ))}
     </div>
   );
+}
+
+export class ViewErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error(error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <ErrorState
+          error={this.state.error}
+          onRetry={() => this.setState({ error: null })}
+        />
+      );
+    }
+    return this.props.children;
+  }
 }
 
 export function PageSkeleton() {

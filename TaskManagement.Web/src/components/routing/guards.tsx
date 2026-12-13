@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
 import { BrandMark } from "../brand/BrandMark";
+import { ErrorState } from "../ui/States";
 
 export function BootScreen() {
   return (
@@ -15,10 +16,21 @@ export function BootScreen() {
 }
 
 export function RequireAuth() {
-  const { status } = useAuth();
+  const { status, retrySession } = useAuth();
   const location = useLocation();
 
   if (status === "loading") return <BootScreen />;
+  if (status === "error") {
+    return (
+      <div className="grid min-h-screen place-items-center px-4">
+        <ErrorState
+          title="ورود به فضای کار ممکن نشد"
+          error={new Error("پروفایل بارگذاری نشد. اتصال را بررسی کنید.")}
+          onRetry={retrySession}
+        />
+      </div>
+    );
+  }
   if (status === "anonymous") {
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
   }

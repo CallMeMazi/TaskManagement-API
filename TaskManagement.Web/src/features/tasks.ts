@@ -51,7 +51,13 @@ export function useTasks(filters: TaskFilterState) {
         },
       }),
     enabled: Boolean(filters.projectId || filters.orgId),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) => {
+      const previous = previousQuery?.queryKey[1] as TaskFilterState | undefined;
+      if (!previous || previous.projectId !== filters.projectId || previous.status !== filters.status) {
+        return undefined;
+      }
+      return previousData;
+    },
   });
 }
 

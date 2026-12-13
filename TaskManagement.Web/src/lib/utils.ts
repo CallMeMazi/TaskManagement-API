@@ -179,3 +179,40 @@ export function nowDateTimeInput(): string {
 export async function copyText(value: string): Promise<void> {
   await navigator.clipboard.writeText(value);
 }
+
+/** In-app path only; rejects protocol-relative URLs like `//evil.com`. */
+export function safeAppPath(from: unknown): string {
+  if (typeof from !== "string") return "/";
+  if (!from.startsWith("/") || from.startsWith("//") || from.startsWith("/\\")) return "/";
+  if (from.includes("://")) return "/";
+  return from;
+}
+
+export function describeUserAgent(userAgent: string): string {
+  const value = userAgent.trim();
+  if (!value) return "دستگاه ناشناس";
+  const browser = /Edg\//.test(value)
+    ? "Edge"
+    : /Chrome\//.test(value)
+      ? "Chrome"
+      : /Firefox\//.test(value)
+        ? "Firefox"
+        : /Safari\//.test(value)
+          ? "Safari"
+          : null;
+  const os = /Windows/.test(value)
+    ? "ویندوز"
+    : /Mac OS X|Macintosh/.test(value)
+      ? "مک"
+      : /Android/.test(value)
+        ? "اندروید"
+        : /iPhone|iPad|iOS/.test(value)
+          ? "آی‌او‌اس"
+          : /Linux/.test(value)
+            ? "لینوکس"
+            : null;
+  if (browser && os) return `${browser} · ${os}`;
+  if (browser) return browser;
+  if (os) return os;
+  return value.length > 48 ? `${value.slice(0, 48)}…` : value;
+}

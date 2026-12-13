@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ViewErrorBoundary } from "../ui/States";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -150,6 +151,8 @@ function ShellFrame() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -157,11 +160,20 @@ function ShellFrame() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    const menuButton = menuButtonRef.current;
+    document.body.style.overflow = "hidden";
+    menuCloseRef.current?.focus();
+
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setMenuOpen(false);
     }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+      menuButton?.focus();
+    };
   }, [menuOpen]);
 
   return (
@@ -173,39 +185,23 @@ function ShellFrame() {
         رفتن به محتوا
       </a>
 
-      <aside className="sticky top-0 hidden h-screen border-e border-line/80 bg-surface/55 px-4 py-5 backdrop-blur-xl lg:block">
+      <aside
+        className="sticky top-0 hidden h-screen border-e border-line/80 bg-surface/55 px-4 py-5 backdrop-blur-xl lg:block"
+        inert={menuOpen || undefined}
+      >
         <WorkspaceSidebar />
       </aside>
 
-      {menuOpen ? (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            aria-label="بستن منو"
-            onClick={() => setMenuOpen(false)}
-          />
-          <aside className="absolute inset-y-0 start-0 w-[min(100%,280px)] border-e border-line bg-surface px-4 py-5 shadow-float">
-            <button
-              type="button"
-              className="absolute end-3 top-4 grid size-8 place-items-center rounded-lg text-faint hover:text-ink"
-              onClick={() => setMenuOpen(false)}
-              aria-label="بستن"
-            >
-              <X className="size-4" />
-            </button>
-            <WorkspaceSidebar onNavigate={() => setMenuOpen(false)} />
-          </aside>
-        </div>
-      ) : null}
-
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-col" inert={menuOpen || undefined}>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line/70 bg-canvas/75 px-4 backdrop-blur-xl lg:px-8">
           <button
+            ref={menuButtonRef}
             type="button"
             className="grid size-9 place-items-center rounded-xl border border-line text-muted lg:hidden"
             onClick={() => setMenuOpen(true)}
             aria-label="باز کردن منو"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
           >
             <Menu className="size-4" />
           </button>
@@ -219,10 +215,41 @@ function ShellFrame() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Outlet />
+            <ViewErrorBoundary key={location.pathname}>
+              <Outlet />
+            </ViewErrorBoundary>
           </motion.div>
         </main>
       </div>
+
+      {menuOpen ? (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            aria-label="بستن منو"
+            onClick={() => setMenuOpen(false)}
+          />
+          <aside
+            id="mobile-nav"
+            role="dialog"
+            aria-modal="true"
+            aria-label="منوی اصلی"
+            className="absolute inset-y-0 start-0 w-[min(100%,280px)] border-e border-line bg-surface px-4 py-5 shadow-float"
+          >
+            <button
+              ref={menuCloseRef}
+              type="button"
+              className="absolute end-3 top-4 grid size-8 place-items-center rounded-lg text-faint hover:text-ink"
+              onClick={() => setMenuOpen(false)}
+              aria-label="بستن"
+            >
+              <X className="size-4" />
+            </button>
+            <WorkspaceSidebar onNavigate={() => setMenuOpen(false)} />
+          </aside>
+        </div>
+      ) : null}
     </div>
   );
 }

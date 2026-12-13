@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Copy } from "lucide-react";
@@ -41,6 +41,7 @@ import { ErrorState, ListSkeleton, PageSkeleton } from "../components/ui/States"
 
 export function OrganizationPage() {
   const { orgId = "" } = useParams();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const workspace = useOrganizationContext();
@@ -55,6 +56,13 @@ export function OrganizationPage() {
   }
 
   const org = organization.data;
+  const requestedTab = params.get("tab");
+  const tab =
+    requestedTab === "invites" && isOwner
+      ? "invites"
+      : requestedTab === "settings" && isOwner
+        ? "settings"
+        : "members";
 
   return (
     <div className="space-y-6">
@@ -81,7 +89,15 @@ export function OrganizationPage() {
         <span className="chip">از {formatDate(org.createdAt)}</span>
       </div>
 
-      <Tabs defaultValue="members">
+      <Tabs
+        value={tab}
+        onValueChange={(next) => {
+          const nextParams = new URLSearchParams(params);
+          if (next === "members") nextParams.delete("tab");
+          else nextParams.set("tab", next);
+          setParams(nextParams, { replace: true });
+        }}
+      >
         <TabsList className="border-b border-line/80">
           <TabsTrigger value="members">اعضا</TabsTrigger>
           {isOwner ? <TabsTrigger value="invites">دعوت‌ها</TabsTrigger> : null}
@@ -155,8 +171,8 @@ function MembersPanel({
             />
           </Field>
           {lookup.isFetching ? <p className="text-[12px] text-faint">در حال جست‌وجو…</p> : null}
-          {lookup.isError ? <InlineAlert>{getErrorMessage(lookup.error)}</InlineAlert> : null}
-          {lookup.data ? (
+          {lookup.isError && /^09\d{9}$/.test(debouncedMobile) ? <InlineAlert>{getErrorMessage(lookup.error)}</InlineAlert> : null}
+          {lookup.data && lookup.data.mobileNumber === debouncedMobile && !lookup.isFetching ? (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2">
               <div>
                 <p className="text-[13px] text-ink">{fullName(lookup.data)}</p>
@@ -196,15 +212,15 @@ function MembersPanel({
               {isOwner && member.role !== OrganizationRole.Owner && member.userId !== currentUserId ? (
                 <div className="flex flex-wrap gap-2">
                   {member.role === OrganizationRole.Member ? (
-                    <Button type="button" size="sm" variant="secondary" loading={changeRole.isPending} onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "admin" }), "نقش ادمین شد")}>
+                    <Button type="button" size="sm" variant="secondary" loading={changeRole.isPending && changeRole.variables?.userId === member.userId} onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "admin" }), "نقش ادمین شد")}>
                       ادمین
                     </Button>
                   ) : (
-                    <Button type="button" size="sm" variant="secondary" loading={changeRole.isPending} onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "member" }), "نقش عضو شد")}>
+                    <Button type="button" size="sm" variant="secondary" loading={changeRole.isPending && changeRole.variables?.userId === member.userId} onClick={() => void runAction(() => changeRole.mutateAsync({ userId: member.userId, role: "member" }), "نقش عضو شد")}>
                       عضو عادی
                     </Button>
                   )}
-                  <Button type="button" size="sm" variant="danger" loading={removeMember.isPending} onClick={() => void runAction(() => removeMember.mutateAsync(member.userId), "عضو حذف شد")}>
+                  <Button type="button" size="sm" variant="danger" loading={removeMember.isPending && removeMember.variables === member.userId} onClick={() => void runAction(() => removeMember.mutateAsync(member.userId), "عضو حذف شد")}>
                     حذف
                   </Button>
                 </div>
@@ -278,7 +294,7 @@ function InvitationsPanel({ orgId }: { orgId: string }) {
               </div>
               <MetaBadge meta={invitationStatusMeta[invitation.status]} />
               {invitation.status === InvitationStatus.Pending ? (
-                <Button type="button" size="sm" variant="danger" loading={revoke.isPending} onClick={() => void runAction(() => revoke.mutateAsync(invitation.id), "دعوت لغو شد")}>
+                <Button type="button" size="sm" variant="danger" loading={revoke.isPending && revoke.variables === invitation.id} onClick={() => void runAction(() => revoke.mutateAsync(invitation.id), "دعوت لغو شد")}>
                   لغو
                 </Button>
               ) : null}
@@ -309,7 +325,7 @@ function SettingsPanel({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const form = useForm<OrganizationUpdateValues>({
     resolver: zodResolver(organizationUpdateSchema),
-    defaultValues: initial,
+    values: initial,
   });
 
   return (

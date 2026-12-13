@@ -4,7 +4,7 @@ import { useTasks } from "../../features/tasks";
 import { taskPriorityOptions, taskStatusMeta } from "../../lib/labels";
 import { TaskPriority, TaskStatus, type TaskPriority as TaskPriorityValue } from "../../types/api";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { faNum } from "../../lib/utils";
+import { cn, faNum } from "../../lib/utils";
 import { SearchField } from "../ui/SearchField";
 import { Select } from "../ui/Select";
 import { Pager } from "../ui/Pager";
@@ -72,6 +72,7 @@ export function TaskBoard({
             page={pages[status] ?? 1}
             onPage={(page) => setPages((current) => ({ ...current, [status]: page }))}
             onOpen={onOpen}
+            filtered={Boolean(debouncedSearch || priority !== "all" || mineOnly)}
           />
         ))}
       </div>
@@ -88,6 +89,7 @@ function BoardColumn({
   page,
   onPage,
   onOpen,
+  filtered,
 }: {
   projectId: string;
   status: TaskStatus;
@@ -97,6 +99,7 @@ function BoardColumn({
   page: number;
   onPage: (page: number) => void;
   onOpen: (taskId: string) => void;
+  filtered: boolean;
 }) {
   const query = useTasks({
     projectId,
@@ -129,14 +132,14 @@ function BoardColumn({
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data && query.data.items.length > 0 ? (
-        <div className="space-y-2.5">
+        <div className={cn("space-y-2.5", query.isPlaceholderData && query.isFetching && "opacity-60")}>
           {query.data.items.map((task, index) => (
             <TaskCard key={task.id} task={task} index={index} onOpen={() => onOpen(task.id)} />
           ))}
           <Pager page={query.data.page} totalPages={query.data.totalPages} onPage={onPage} />
         </div>
       ) : (
-        <p className="px-2 py-8 text-center text-[12px] text-faint">موردی نیست</p>
+        <p className="px-2 py-8 text-center text-[12px] text-faint">{filtered ? "با این فیلتر موردی نیست" : "موردی نیست"}</p>
       )}
     </section>
   );

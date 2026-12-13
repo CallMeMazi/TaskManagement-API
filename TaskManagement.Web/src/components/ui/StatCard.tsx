@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpLeft, type LucideIcon } from "lucide-react";
+import { ArrowLeft, type LucideIcon } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 export function StatCard({
@@ -27,7 +27,7 @@ export function StatCard({
           <Icon className={cn("size-[18px]", tone)} aria-hidden />
         </span>
         {to ? (
-          <ArrowUpLeft className="size-3.5 text-faint transition group-hover:text-brand-bright" aria-hidden />
+          <ArrowLeft className="size-3.5 text-faint transition group-hover:text-brand-bright rtl:-scale-x-100" aria-hidden />
         ) : null}
       </div>
       <div className="mt-5">

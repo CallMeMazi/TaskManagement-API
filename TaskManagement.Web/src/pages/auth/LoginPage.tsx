@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "../../auth/AuthProvider";
 import { getErrorMessage } from "../../lib/api";
+import { safeAppPath } from "../../lib/utils";
 import { loginSchema, type LoginValues } from "../../lib/schemas";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { BrandMark } from "../../components/brand/BrandMark";
@@ -28,7 +29,7 @@ export function LoginPage() {
     try {
       await login(values);
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from.startsWith("/") ? from : "/", { replace: true });
+      navigate(safeAppPath(from), { replace: true });
     } catch (error) {
       setFormError(getErrorMessage(error));
     }

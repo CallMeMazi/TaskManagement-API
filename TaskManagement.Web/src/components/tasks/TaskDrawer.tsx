@@ -146,7 +146,7 @@ export function TaskDrawer({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={task?.taskName ?? "تسک"}>
       <div className="ps-6 pe-14 pt-6 pb-10">
         {!taskId ? null : taskQuery.isLoading ? (
           <div className="space-y-3">
@@ -164,7 +164,7 @@ export function TaskDrawer({
                   {projectQuery.data?.projName ?? "پروژه"}
                 </Link>
               </p>
-              <h2 className="mt-1 text-[22px] font-semibold tracking-tight text-ink">{task.taskName}</h2>
+              <p className="mt-1 text-[22px] font-semibold tracking-tight text-ink">{task.taskName}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <MetaBadge meta={taskStatusMeta[task.taskStatus]} />
                 <MetaBadge meta={taskPriorityMeta[task.priority]} />
@@ -251,7 +251,7 @@ export function TaskDrawer({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          loading={removeUser.isPending}
+                          loading={removeUser.isPending && removeUser.variables?.userId === person.userId}
                           onClick={() =>
                             void runAction(
                               () => removeUser.mutateAsync({ userId: person.userId, projectId: task.projId }),
@@ -308,6 +308,7 @@ export function TaskDrawer({
                     key={option.value}
                     type="button"
                     disabled={changePriority.isPending}
+                    aria-pressed={task.priority === option.value}
                     onClick={() => {
                       if (option.value === task.priority) return;
                       void runAction(() => changePriority.mutateAsync(option.value), "اولویت تغییر کرد");

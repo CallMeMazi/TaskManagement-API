@@ -11,7 +11,7 @@ import { canManageProjects } from "../lib/access";
 import { projectStatusMeta, projectStatusOptions } from "../lib/labels";
 import { projectSchema, type ProjectValues } from "../lib/schemas";
 import { ProjectStatus } from "../types/api";
-import { faNum, fullName, percent } from "../lib/utils";
+import { cn, faNum, fullName, percent } from "../lib/utils";
 import { getErrorMessage } from "../lib/api";
 import { toastSuccess } from "../lib/feedback";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -25,7 +25,7 @@ import { Field, Input, Textarea } from "../components/ui/Field";
 import { MetaBadge } from "../components/ui/MetaBadge";
 import { ProgressBar } from "../components/ui/Progress";
 import { InlineAlert } from "../components/ui/InlineAlert";
-import { EmptyState, ErrorState, ListSkeleton } from "../components/ui/States";
+import { EmptyState, ErrorState, ListSkeleton, PageSkeleton } from "../components/ui/States";
 
 export function ProjectsPage() {
   usePageTitle("پروژه‌ها");
@@ -41,6 +41,12 @@ export function ProjectsPage() {
     debounced,
     status === "all" ? undefined : (Number(status) as ProjectStatus),
   );
+  const filtered = Boolean(debounced || status !== "all");
+
+  if (workspace.isLoading) return <PageSkeleton />;
+  if (workspace.isError) {
+    return <ErrorState error={workspace.error} onRetry={() => workspace.refetch()} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -80,7 +86,7 @@ export function ProjectsPage() {
           ) : query.isError ? (
             <ErrorState error={query.error} onRetry={() => void query.refetch()} />
           ) : query.data && query.data.length > 0 ? (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className={cn("grid gap-4 lg:grid-cols-2", query.isPlaceholderData && query.isFetching && "opacity-60")}>
               {query.data.map((project) => (
                 <Link key={project.id} to={`/projects/${project.id}`} className="panel panel-interactive block p-5">
                   <div className="flex items-start justify-between gap-3">
@@ -101,9 +107,15 @@ export function ProjectsPage() {
             <div className="panel">
               <EmptyState
                 icon={FolderKanban}
-                title="پروژه‌ای نیست"
-                description={canCreate ? "اولین پروژه این سازمان را بسازید." : "وقتی مالک یا ادمین پروژه‌ای بسازد، اینجا می‌آید."}
-                action={canCreate ? <Button onClick={() => setOpen(true)}>ساخت پروژه</Button> : undefined}
+                title={filtered ? "پروژه‌ای با این فیلتر نیست" : "پروژه‌ای نیست"}
+                description={
+                  filtered
+                    ? "جست‌وجو یا وضعیت را عوض کنید."
+                    : canCreate
+                      ? "اولین پروژه این سازمان را بسازید."
+                      : "وقتی مالک یا ادمین پروژه‌ای بسازد، اینجا می‌آید."
+                }
+                action={!filtered && canCreate ? <Button onClick={() => setOpen(true)}>ساخت پروژه</Button> : undefined}
               />
             </div>
           )}
@@ -163,7 +175,17 @@ function CreateProjectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!form.formState.isSubmitting) onOpenChange(next); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (form.formState.isSubmitting) return;
+        onOpenChange(next);
+        if (!next) {
+          form.reset();
+          setFormError(null);
+        }
+      }}
+    >
       <DialogContent className="max-w-lg">
         <DialogHeader
           title="پروژه جدید"

@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { ApiError, authApi, refreshSession, setSessionExpiredHandler, startSessionKeepAlive, tokenStore } from "../lib/api";
 import type { UserDetails } from "../types/api";
 
-type AuthStatus = "loading" | "authenticated" | "anonymous";
+type AuthStatus = "loading" | "authenticated" | "anonymous" | "error";
 
 interface LoginInput {
   mobileNumber: string;
@@ -36,6 +36,7 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   endLocalSession: () => void;
+  retrySession: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -45,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>(() =>
     tokenStore.hasSession() ? "loading" : "anonymous",
   );
+  const [bootTick, setBootTick] = useState(0);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -84,8 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setStatus("anonymous");
           return;
         }
-        toast.error("پروفایل بارگذاری نشد", { description: "اتصال را بررسی کنید و صفحه را تازه کنید." });
-        setStatus("anonymous");
+        toast.error("پروفایل بارگذاری نشد", { description: "اتصال را بررسی کنید و دوباره تلاش کنید." });
+        setStatus("error");
       }
     }
 
@@ -93,6 +95,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
+  }, [bootTick]);
+
+  const retrySession = useCallback(() => {
+    setStatus("loading");
+    setBootTick((tick) => tick + 1);
   }, []);
 
   useEffect(() => {
@@ -162,8 +169,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, login, register, logout, refreshUser, endLocalSession }),
-    [user, status, login, register, logout, refreshUser, endLocalSession],
+    () => ({ user, status, login, register, logout, refreshUser, endLocalSession, retrySession }),
+    [user, status, login, register, logout, refreshUser, endLocalSession, retrySession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

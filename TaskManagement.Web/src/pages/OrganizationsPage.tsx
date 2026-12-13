@@ -106,7 +106,17 @@ function CreateOrganizationDialog({ open, onOpenChange }: { open: boolean; onOpe
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!form.formState.isSubmitting) onOpenChange(next); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (form.formState.isSubmitting) return;
+        onOpenChange(next);
+        if (!next) {
+          form.reset();
+          setFormError(null);
+        }
+      }}
+    >
       <DialogContent>
         <DialogHeader
           title="سازمان جدید"
