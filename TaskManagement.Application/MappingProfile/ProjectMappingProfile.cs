@@ -11,6 +11,7 @@ using TaskManagement.Application.Features.Project.Command.CreateProject;
 using TaskManagement.Application.Features.Project.Command.DeleteProject;
 using TaskManagement.Application.Features.Project.Command.RemoveUserFromProject;
 using TaskManagement.Application.Features.Project.Command.UpdateProject;
+using TaskManagement.Application.Features.Project.Query.GetProjectsByOrg;
 using TaskManagement.Domain.Entities.BaseEntities;
 
 namespace TaskManagement.Application.MappingProfile;
@@ -42,5 +43,6 @@ public class ProjectMappingProfile : Profile
         CreateMap<RemoveUserFromProjectCommand, AddRemoveUserProjectAppDto>();
         CreateMap<ChangeUserRoleToAdminCommand, ChangeUserRoleProjectAppDto>();
         CreateMap<ChangeUserRoleToMemberCommand, ChangeUserRoleProjectAppDto>();
+        CreateMap<GetProjectsByOrgQuery, GetProjectsByOrgDto>();
     }
 }

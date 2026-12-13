@@ -13,6 +13,8 @@ using TaskManagement.Application.Features.Task.Command.EndTask;
 using TaskManagement.Application.Features.Task.Command.RemoveUserFromTask;
 using TaskManagement.Application.Features.Task.Command.StartTask;
 using TaskManagement.Application.Features.Task.Command.UpdateTask;
+using TaskManagement.Application.Features.Task.Query.GetMyTasks;
+using TaskManagement.Application.Features.Task.Query.GetTasks;
 
 namespace TaskManagement.Application.MappingProfile;
 public class TaskMappingProfile : Profile
@@ -46,5 +48,7 @@ public class TaskMappingProfile : Profile
         CreateMap<StartTaskCommand, UserTaskAppDto>();
         CreateMap<EndTaskCommand, UserTaskAppDto>();
         CreateMap<ChangeTaskPriorityCommand, ChangeTaskPriorityAppDto>();
+        CreateMap<GetTasksQuery, GetTasksDto>();
+        CreateMap<GetMyTasksDto, GetMyTasksQuery>();
     }
 }
