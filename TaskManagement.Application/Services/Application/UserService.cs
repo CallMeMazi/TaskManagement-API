@@ -1,9 +1,7 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.User;
-using TaskManagement.Application.DTOs.ResponseDTOs.User;
 using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
-using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Interface.Services;
@@ -21,27 +19,6 @@ public class UserService : IUserService
         _uow = unitOfWork;
         _userDomainService = userDomainService;
         _common = commonService;
-    }
-
-    public async Task<UserDetailsDto> GetUserByIdAsync(long id, CancellationToken ct)
-    {
-        var user = await _uow.User.GetByIdAsync(id, false, ct);
-        if (user.IsNullParameter())
-            throw new NotFoundException("کاربری با این آیدی وجود ندارد!");
-
-        var userDto = _common.Mapper.Map<UserDetailsDto>(user);
-
-        return userDto;
-    }
-    public async Task<UserDetailsDto> GetUserByMobileNumberAsync(string mobileNumber, CancellationToken ct)
-    {
-        var user = await _uow.User.GetByFilterAsync(u => u.MobileNumber == mobileNumber, false, ct);
-        if (user == null)
-            throw new NotFoundException("کاربری با این شماره موبایل وجود ندارد!");
-
-        var userDto = _common.Mapper.Map<UserDetailsDto>(user);
-
-        return userDto;
     }
 
     public async Task<long> CreateUserAsync(CreateUserAppDto command, CancellationToken ct)

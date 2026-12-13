@@ -1,5 +1,4 @@
 using TaskManagement.Application.DTOs.RequestDTOs.Organization;
-using TaskManagement.Application.DTOs.ResponseDTOs.Organization;
 using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
@@ -23,35 +22,6 @@ public class OrganizationService : IOrganizationService
         _common = common;
     }
 
-    // Query methods
-    public async Task<OrgDetailsDto> GetOrgByIdAsync(long id, long userId, CancellationToken ct)
-    {
-        var org = await _uow.Organization.GetByIdAsync(id, false, ct);
-
-        if (org.IsNullParameter())
-            throw new NotFoundException("سازمانی با این شناسه یافت نشد!");
-
-        await EnsureOrgMembershipAsync(id, userId, ct);
-
-        var orgDto = _common.Mapper.Map<OrgDetailsDto>(org);
-
-        return orgDto;
-    }
-    public async Task<OrgDetailsDto> GetOrgByCodeAsync(string orgCode, long userId, CancellationToken ct)
-    {
-        var org = await _uow.Organization.GetByFilterAsync(o => o.OrgCode == orgCode, false, ct);
-
-        if (org.IsNullParameter())
-            throw new NotFoundException("سازمانی با این کد یافت نشد!");
-
-        await EnsureOrgMembershipAsync(org!.Id, userId, ct);
-
-        var orgDto = _common.Mapper.Map<OrgDetailsDto>(org);
-
-        return orgDto;
-    }
-
-    // command services
     public async System.Threading.Tasks.Task CreateOrgAsync(CreateOrgAppDto command, CancellationToken ct)
     {
         await _orgDomainService.EnsureCanCreateOrgAsync(command.SecondOrgName, command.OwnerId, ct);
@@ -221,15 +191,6 @@ public class OrganizationService : IOrganizationService
         orgMemberShip!.ChangeUserOrgRole(OrganizationRole.Member);
     }
 
-    private async System.Threading.Tasks.Task EnsureOrgMembershipAsync(long orgId, long userId, CancellationToken ct)
-    {
-        var isMember = await _uow.OrganizationMemberShip.IsEntityExistByFilterAsync(
-            m => m.OrgId == orgId && m.UserId == userId,
-            ct);
-
-        if (!isMember)
-            throw new ForbiddenException("شما به این سازمان دسترسی ندارید!");
-    }
     private async System.Threading.Tasks.Task CreateOrgMemberShipAsync(long orgId, long userId, OrganizationRole role, CancellationToken ct)
     {
         var orgMemberShip = new OrganizationMemberShip(orgId, userId, role);

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.Services.Log;
+using TaskManagement.Application.Interfaces.Services.ReadService;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Common.Settings;
 using TaskManagement.Domain.Interface.Repository;
@@ -11,11 +12,12 @@ using TaskManagement.Infrastructure.Persistence.DbContexts;
 using TaskManagement.Infrastructure.Persistence.Interceptors;
 using TaskManagement.Infrastructure.Queues;
 using TaskManagement.Infrastructure.Repositories.ApplicationRepositories;
-using TaskManagement.Infrastructure.Services;
+using TaskManagement.Infrastructure.Services.CommonService;
+using TaskManagement.Infrastructure.Services.ReadServices;
 using TaskManagement.Infrastructure.UnitOfWorks;
 using TaskManagement.Infrastructure.Worker;
 
-namespace TaskManagement.Infrastructure.Registration;
+namespace TaskManagement.Infrastructure;
 
 public static class InfrastructureRegistration
 {
@@ -29,6 +31,7 @@ public static class InfrastructureRegistration
             .RegisterUnitOfWorks()
             .RegisterHelperServices()
             .RegisterAppSettingConfig(configuration)
+            .RegisterReadServices()
             .RegisterQueues()
             .RegisterWorkers();
     }
@@ -88,6 +91,18 @@ public static class InfrastructureRegistration
             .AddScoped<IAuditLogService, AuditLogService>()
             .AddSingleton<IIdGeneratorService, IdGeneratorService>()
             .AddScoped<IAuditLogService, AuditLogService>();
+
+        return services;
+    }
+    private static IServiceCollection RegisterReadServices(this IServiceCollection services)
+    {
+        services.AddScoped<IUserReadService, UserReadService>()
+            .AddScoped<IAuthReadService, AuthReadService>()
+            .AddScoped<IOrganizationReadService, OrganizationReadService>()
+            .AddScoped<IProjectReadService, ProjectReadService>()
+            .AddScoped<ITaskReadService, TaskReadService>()
+            .AddScoped<IDashboardReadService, DashboardReadService>()
+            .AddScoped<IInvitationReadService, InvitationReadService>();
 
         return services;
     }

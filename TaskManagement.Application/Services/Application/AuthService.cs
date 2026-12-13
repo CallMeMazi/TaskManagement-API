@@ -25,48 +25,6 @@ public class AuthService : IAuthServiec
         _uow = unitOfWork;
     }
 
-    // Query methods
-    public async Task<List<UserTokenDetailsDto>> GetUserActiveTokensAsync(long userId, CancellationToken ct)
-    {
-        var tokens = await _uow.UserToken.GetAllByFilterAsync(ut =>
-            ut.UserId == userId
-            && ut.TokenStatus == TokenStatusType.Active,
-            false,
-            ct
-        );
-        if (tokens.IsNullParameter() || !tokens.Any())
-            throw new Exception($"any tokens for {userId} UserId was not found. in {nameof(GetUserActiveTokensAsync)} method!");
-
-        var tokensDto = _common.Mapper.Map<List<UserTokenDetailsDto>>(tokens);
-
-        return tokensDto;
-    }
-    public async System.Threading.Tasks.Task ValidateAccessTokenAsync(ValidateUserTokenAppDto query, CancellationToken ct)
-    {
-        // Validate JWT (Expire date, Signature, algorithm)
-        // Check current DeviceId(DB) with DeviceId in token
-        // Check user security stamp(DB) with security stamp in token
-
-        var SecurityStampResult = _common.Jwt.GetSecurityStampFromAccessToken(query.AccessToken, query.DeviceId);
-        if (!SecurityStampResult.IsSuccess)
-            throw new UnAuthorizedException(SecurityStampResult.Message);
-
-        var aceessTokenHashResult = _common.Password.Hash(query.AccessToken);
-
-        var token = await _uow.UserToken.GetByFilterAsync(ut =>
-            ut.AccessTokenHash == aceessTokenHashResult.Result,
-            false,
-            ct
-        );
-
-        if (token.IsNullParameter())
-            throw new UnAuthorizedException("توکن نامعتبر است، لطفا مجددا لاگین کنید!");
-
-        if (token!.TokenStatus != TokenStatusType.Active || token.SecurityStamp != SecurityStampResult.Result)
-            throw new UnAuthorizedException("توکن نامعتبر است، لطفا مجددا لاگین کنید!");
-    }
-
-    // Command methods
     public async Task<UserTokenDto> RegisterUserAsync(RegisterUserTokenAppDto command, CancellationToken ct)
     {
         var user = await _uow.User.GetByIdAsync(command.UserId, false, ct);

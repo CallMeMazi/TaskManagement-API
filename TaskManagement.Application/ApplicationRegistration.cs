@@ -8,7 +8,7 @@ using TaskManagement.Application.Services.Application;
 using TaskManagement.Domain.Interface.Services;
 using TaskManagement.Domain.Services;
 
-namespace TaskManagement.Application.Registration;
+namespace TaskManagement.Application;
 
 public static class ApplicationRegistration
 {
