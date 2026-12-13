@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { authApi, setSessionExpiredHandler, tokenStore } from "../lib/api";
+import { ApiError, authApi, refreshSession, setSessionExpiredHandler, startSessionKeepAlive, tokenStore } from "../lib/api";
 import type { UserDetails } from "../types/api";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
@@ -43,32 +43,53 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserDetails | null>(null);
   const [status, setStatus] = useState<AuthStatus>(() =>
-    tokenStore.getAccess() ? "loading" : "anonymous",
+    tokenStore.hasSession() ? "loading" : "anonymous",
   );
   const queryClient = useQueryClient();
 
   useEffect(() => {
     let cancelled = false;
 
-    if (!tokenStore.getAccess()) {
-      setStatus("anonymous");
-      return;
-    }
+    async function restoreSession() {
+      if (!tokenStore.hasSession()) {
+        setStatus("anonymous");
+        return;
+      }
 
-    authApi
-      .me()
-      .then((profile) => {
+      if (!tokenStore.hasUsableAccess(5_000)) {
+        const refreshed = await refreshSession(true);
+        if (!refreshed && !tokenStore.getAccess()) {
+          if (cancelled) return;
+          setUser(null);
+          setStatus("anonymous");
+          return;
+        }
+      }
+
+      try {
+        const profile = await authApi.me();
         if (cancelled) return;
         setUser(profile);
         setStatus("authenticated");
-      })
-      .catch(() => {
+      } catch (error) {
         if (cancelled) return;
-        tokenStore.clear();
-        setUser(null);
+        if (error instanceof ApiError && error.status === 401) {
+          tokenStore.clear();
+          setUser(null);
+          setStatus("anonymous");
+          return;
+        }
+        if (!tokenStore.getAccess()) {
+          setUser(null);
+          setStatus("anonymous");
+          return;
+        }
+        toast.error("پروفایل بارگذاری نشد", { description: "اتصال را بررسی کنید و صفحه را تازه کنید." });
         setStatus("anonymous");
-      });
+      }
+    }
 
+    void restoreSession();
     return () => {
       cancelled = true;
     };
@@ -84,6 +105,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => setSessionExpiredHandler(null);
   }, [queryClient]);
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    return startSessionKeepAlive();
+  }, [status]);
 
   const login = useCallback(async (input: LoginInput) => {
     const tokens = await authApi.login(input);

@@ -72,6 +72,7 @@ export interface UserDetails {
 export interface AuthTokens {
   accessTokenHash: string;
   refreshTokenHash: string;
+  accessTokenExpiresAt?: string | null;
 }
 
 export interface SessionDetails {

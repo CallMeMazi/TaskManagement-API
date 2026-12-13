@@ -5,7 +5,7 @@ public record UserDetailsDto(
     string Email,
     string FirstName,
     string LastName,
-    byte Points,
+    sbyte Points,
     DateTime CreatedAt,
     DateTime? LastLoginDate
 );

@@ -50,9 +50,7 @@ public class AuthService : IAuthServiec
 
         await _uow.UserToken.AddAsync(userToken, ct);
 
-        var result = new UserTokenDto(tokenResult.Result.AccessTokenHash, tokenResult.Result.RefreshTokenHash);
-
-        return result;
+        return ToClientTokens(tokenResult.Result!);
     }
     public async Task<UserTokenDto> LoginUserAsync(LoginUserAppDto command, CancellationToken ct)
     {
@@ -95,9 +93,7 @@ public class AuthService : IAuthServiec
 
         await _uow.UserToken.AddAsync(userToken, ct);
 
-        var result = new UserTokenDto(tokenResult.Result.AccessTokenHash, tokenResult.Result.RefreshTokenHash);
-
-        return result;
+        return ToClientTokens(tokenResult.Result!);
     }
     public async System.Threading.Tasks.Task LogoutUserAsync(LogoutUserAppDto command, CancellationToken ct)
     {
@@ -149,9 +145,7 @@ public class AuthService : IAuthServiec
 
         token.RefreshToken(accessToken, refreshToken, _common.AppSettings.JwtSetting.ExpirationDaysRefreshToken);
 
-        var result = new UserTokenDto(newTokensResult.Result.AccessTokenHash, newTokensResult.Result.RefreshTokenHash);
-
-        return result;
+        return ToClientTokens(newTokensResult.Result!);
     }
     public async System.Threading.Tasks.Task RevokeTokenByDeviceIdAsync(RevokeUserTokenAppDto command, CancellationToken ct)
     {
@@ -206,4 +200,8 @@ public class AuthService : IAuthServiec
 
         return (accessTokenHashedResult.Result!, refreshTokenHashedResult.Result!);
     }
+
+    private UserTokenDto ToClientTokens(UserTokenDto generated)
+        => new(generated.AccessTokenHash, generated.RefreshTokenHash
+            , DateTimeOffset.UtcNow.AddMinutes(_common.AppSettings.JwtSetting.ExpirationMinutesAccessToken));
 }

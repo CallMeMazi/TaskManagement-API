@@ -14,7 +14,13 @@ export const API_BASE_URL = import.meta.env.DEV
 
 const ACCESS_KEY = "madar.access-token";
 const REFRESH_KEY = "madar.refresh-token";
+const EXPIRES_KEY = "madar.access-expires-at";
 const DEVICE_KEY = "madar.device-id";
+const REFRESH_LOCK_NAME = "madar-refresh-token";
+/** Matches JwtSetting.ExpirationMinutesAccessToken when the API omits accessTokenExpiresAt. */
+const DEFAULT_ACCESS_TTL_MS = 60_000;
+/** Refresh this far before the access token actually expires. */
+const REFRESH_SKEW_MS = 15_000;
 
 function readStorage(key: string): string | null {
   try {
@@ -44,16 +50,47 @@ function createDeviceId(): string {
 
 let cachedDeviceId: string | null = null;
 
+function resolveExpiryMs(tokens: AuthTokens): number {
+  if (tokens.accessTokenExpiresAt) {
+    const parsed = Date.parse(tokens.accessTokenExpiresAt);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return Date.now() + DEFAULT_ACCESS_TTL_MS;
+}
+
 export const tokenStore = {
   getAccess: () => readStorage(ACCESS_KEY),
   getRefresh: () => readStorage(REFRESH_KEY),
+  getExpiresAt(): number | null {
+    const raw = readStorage(EXPIRES_KEY);
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  },
   set(tokens: AuthTokens) {
     writeStorage(ACCESS_KEY, tokens.accessTokenHash);
     writeStorage(REFRESH_KEY, tokens.refreshTokenHash);
+    writeStorage(EXPIRES_KEY, String(resolveExpiryMs(tokens)));
   },
   clear() {
     writeStorage(ACCESS_KEY, null);
     writeStorage(REFRESH_KEY, null);
+    writeStorage(EXPIRES_KEY, null);
+  },
+  hasSession() {
+    return Boolean(readStorage(ACCESS_KEY) || readStorage(REFRESH_KEY));
+  },
+  hasUsableAccess(skewMs = 0) {
+    const access = readStorage(ACCESS_KEY);
+    if (!access) return false;
+    const expiresAt = tokenStore.getExpiresAt();
+    if (!expiresAt) return true;
+    return Date.now() + skewMs < expiresAt;
+  },
+  msUntilRefresh(skewMs = REFRESH_SKEW_MS) {
+    const expiresAt = tokenStore.getExpiresAt();
+    if (!expiresAt) return 0;
+    return Math.max(0, expiresAt - Date.now() - skewMs);
   },
   deviceId(): string {
     if (cachedDeviceId) return cachedDeviceId;
@@ -123,7 +160,7 @@ interface RequestOptions {
 
 let refreshInFlight: Promise<boolean> | null = null;
 
-async function performRefresh(): Promise<boolean> {
+async function exchangeRefreshToken(): Promise<boolean> {
   const refreshToken = tokenStore.getRefresh();
   if (!refreshToken) return false;
 
@@ -149,13 +186,91 @@ async function performRefresh(): Promise<boolean> {
   }
 }
 
-export function refreshSession(): Promise<boolean> {
+async function performRefresh(force: boolean): Promise<boolean> {
+  const run = async () => {
+    if (!force && tokenStore.hasUsableAccess(REFRESH_SKEW_MS)) return true;
+    return exchangeRefreshToken();
+  };
+
+  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
+  if (locks?.request) {
+    return locks.request(REFRESH_LOCK_NAME, run);
+  }
+  return run();
+}
+
+export function refreshSession(force = false): Promise<boolean> {
   if (!refreshInFlight) {
-    refreshInFlight = performRefresh().finally(() => {
+    refreshInFlight = performRefresh(force).finally(() => {
       refreshInFlight = null;
     });
+    return refreshInFlight;
   }
-  return refreshInFlight;
+
+  if (!force) return refreshInFlight;
+
+  return refreshInFlight.then((ok) => {
+    if (ok && tokenStore.hasUsableAccess(0)) return true;
+    return performRefresh(true);
+  });
+}
+
+export function startSessionKeepAlive(): () => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
+
+  const clearTimer = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+
+  const schedule = () => {
+    clearTimer();
+    if (stopped || !tokenStore.getRefresh()) return;
+    const wait = tokenStore.hasUsableAccess(REFRESH_SKEW_MS)
+      ? Math.max(1_000, tokenStore.msUntilRefresh(REFRESH_SKEW_MS))
+      : 0;
+    timer = setTimeout(() => {
+      void (async () => {
+        const ok = await refreshSession(false);
+        if (!ok) {
+          tokenStore.clear();
+          sessionExpiredHandler?.();
+          return;
+        }
+        schedule();
+      })();
+    }, wait);
+  };
+
+  const onVisible = () => {
+    if (document.visibilityState !== "visible" || !tokenStore.getRefresh()) return;
+    if (tokenStore.hasUsableAccess(REFRESH_SKEW_MS)) {
+      schedule();
+      return;
+    }
+    void refreshSession(false).then((ok) => {
+      if (!ok) {
+        tokenStore.clear();
+        sessionExpiredHandler?.();
+        return;
+      }
+      schedule();
+    });
+  };
+
+  schedule();
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("focus", onVisible);
+
+  return () => {
+    stopped = true;
+    clearTimer();
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("focus", onVisible);
+  };
 }
 
 const NO_REFRESH_PATHS = new Set([
@@ -183,13 +298,25 @@ async function request<T>(
   options: RequestOptions,
   allowRetry: boolean,
 ): Promise<T> {
+  const shouldAuth = options.auth !== false;
+  const canRefresh =
+    shouldAuth && allowRetry && !options.skipRefresh && !NO_REFRESH_PATHS.has(path);
+
+  if (canRefresh && tokenStore.getRefresh() && !tokenStore.hasUsableAccess(5_000)) {
+    const refreshed = await refreshSession(false);
+    if (!refreshed && !tokenStore.getAccess()) {
+      sessionExpiredHandler?.();
+      throw new ApiError(401, "نشست شما منقضی شده است. دوباره وارد شوید.");
+    }
+  }
+
   const headers: Record<string, string> = {
     Accept: "application/json",
     deviceId: tokenStore.deviceId(),
   };
 
   const accessToken = tokenStore.getAccess();
-  if (options.auth !== false && accessToken) {
+  if (shouldAuth && accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
   }
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -208,7 +335,7 @@ async function request<T>(
   }
 
   if (response.status === 401 && allowRetry && !options.skipRefresh && options.auth !== false && !NO_REFRESH_PATHS.has(path)) {
-    const refreshed = await refreshSession();
+    const refreshed = await refreshSession(true);
     if (refreshed) return request<T>(method, path, body, options, false);
 
     tokenStore.clear();
