@@ -1,5 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using TaskManagement.Application.DTOs.RequestDTOs.Task;
+using TaskManagement.Application.DTOs.ResponseDTOs.Common;
 using TaskManagement.Application.DTOs.ResponseDTOs.Task;
 using TaskManagement.Application.Features.Task.Command.AssignUserToTask;
 using TaskManagement.Application.Features.Task.Command.ChangeTaskActivity;
@@ -13,8 +15,12 @@ using TaskManagement.Application.Features.Task.Command.EndTask;
 using TaskManagement.Application.Features.Task.Command.RemoveUserFromTask;
 using TaskManagement.Application.Features.Task.Command.StartTask;
 using TaskManagement.Application.Features.Task.Command.UpdateTask;
+using TaskManagement.Application.Features.Task.Query.GetTaskAssignments;
 using TaskManagement.Application.Features.Task.Query.GetTaskById;
+using TaskManagement.Application.Features.Task.Query.GetMyTasks;
+using TaskManagement.Application.Features.Task.Query.GetTasks;
 using TaskManagement.Domain.Enums.Priority;
+using TaskManagement.Domain.Enums.Statuses;
 using TaskManagement.WebConfig.API;
 using TaskManagenemt.API.RequestModels.Task;
 
@@ -23,6 +29,47 @@ namespace TaskManagenemt.API.Controllers;
 public class TaskController(ISender sender)
     : BaseApiController(sender)
 {
+    [HttpGet]
+    [ProducesResponseType<PagedResultDto<TaskListItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<PagedResultDto<TaskListItemDto>>> GetTasks(
+        [FromQuery] long? projectId,
+        [FromQuery] long? orgId,
+        [FromQuery] TaskStatusType? status,
+        [FromQuery] TaskPriority? priority,
+        [FromQuery] long? assigneeId,
+        [FromQuery] string? search,
+        [FromQuery] string? sortBy,
+        [FromQuery] bool descending = false,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken ct = default)
+        => Ok(await _sender.Send(new GetTasksQuery(
+            CurrentUserId,
+            projectId,
+            orgId,
+            status,
+            priority,
+            assigneeId,
+            search, sortBy,
+            descending,
+            page,
+            pageSize),
+            ct));
+
+    [HttpGet("me")]
+    [ProducesResponseType<PagedResultDto<TaskListItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<PagedResultDto<TaskListItemDto>>> GetMyTasks(
+        [FromQuery] TaskStatusType? status,
+        [FromQuery] TaskPriority? priority,
+        [FromQuery] string? search,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken ct = default)
+        => Ok(await _sender.Send(new GetMyTasksQuery(CurrentUserId, status, priority, search, page, pageSize), ct));
+
     [HttpGet("{taskId:long}")]
     [ProducesResponseType<TaskDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -171,6 +218,14 @@ public class TaskController(ISender sender)
 
         return NoContent();
     }
+
+    [HttpGet("{taskId:long}/assignments")]
+    [ProducesResponseType<List<TaskAssignmentDetailsDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<TaskAssignmentDetailsDto>>> GetAssignments([FromRoute] long taskId, CancellationToken ct)
+        => Ok(await _sender.Send(new GetTaskAssignmentsQuery(taskId, CurrentUserId), ct));
 
     [HttpPost("{taskId:long}/type/toggle")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
