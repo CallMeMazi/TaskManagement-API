@@ -5,6 +5,7 @@ using TaskManagement.Application.Features.User.Command.ChangePasswordUser;
 using TaskManagement.Application.Features.User.Command.DeleteUser;
 using TaskManagement.Application.Features.User.Command.UpdateUser;
 using TaskManagement.Application.Features.User.Query.GetUserById;
+using TaskManagement.Application.Features.User.Query.GetUserByMobileNumber;
 using TaskManagement.WebConfig.API;
 using TaskManagenemt.API.RequestModels.User;
 
@@ -19,6 +20,14 @@ public class UserController(ISender sender)
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserDetailsDto>> GetMe(CancellationToken ct)
         => Ok(await _sender.Send(new GetUserByIdQuery(CurrentUserId), ct));
+
+    [HttpGet("lookup")]
+    [ProducesResponseType<UserDetailsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<UserDetailsDto>> LookupByMobileNumber([FromQuery] string mobileNumber, CancellationToken ct)
+        => Ok(await _sender.Send(new GetUserByMobileNumberQuery(mobileNumber), ct));
 
     [HttpPut("me")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

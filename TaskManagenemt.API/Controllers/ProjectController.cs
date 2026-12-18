@@ -12,6 +12,9 @@ using TaskManagement.Application.Features.Project.Command.DeleteProject;
 using TaskManagement.Application.Features.Project.Command.RemoveUserFromProject;
 using TaskManagement.Application.Features.Project.Command.UpdateProject;
 using TaskManagement.Application.Features.Project.Query.GetProjectById;
+using TaskManagement.Application.Features.Project.Query.GetProjectMembers;
+using TaskManagement.Application.Features.Project.Query.GetProjectsByOrg;
+using TaskManagement.Domain.Enums.Statuses;
 using TaskManagement.WebConfig.API;
 using TaskManagenemt.API.RequestModels.Project;
 
@@ -20,6 +23,18 @@ namespace TaskManagenemt.API.Controllers;
 public class ProjectController(ISender sender)
     : BaseApiController(sender)
 {
+    [HttpGet("organization/{orgId:long}")]
+    [ProducesResponseType<List<ProjectListItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<ProjectListItemDto>>> GetByOrganization(
+        [FromRoute] long orgId,
+        [FromQuery] string? search,
+        [FromQuery] ProjectStatusType? status,
+        CancellationToken ct)
+        => Ok(await _sender.Send(new GetProjectsByOrgQuery(orgId, CurrentUserId, search, status), ct));
+
     [HttpGet("{projectId:long}")]
     [ProducesResponseType<ProjectDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -88,6 +103,14 @@ public class ProjectController(ISender sender)
 
         return NoContent();
     }
+
+    [HttpGet("{projectId:long}/members")]
+    [ProducesResponseType<List<ProjectMemberListItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<ProjectMemberListItemDto>>> GetMembers([FromRoute] long projectId, CancellationToken ct)
+        => Ok(await _sender.Send(new GetProjectMembersQuery(projectId, CurrentUserId), ct));
 
     [HttpPost("{projectId:long}/activity")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -4,7 +4,6 @@ using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
-using TaskManagement.Common.Classes;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Enums.Priority;
@@ -25,27 +24,6 @@ public class TaskService : ITaskService
         _common = common;
     }
 
-    // Query methods
-    public async Task<TaskDetailsDto> GetTaskByIdAsync(long taskId, long userId, CancellationToken ct)
-    {
-        var task = await _uow.Task.GetByIdAsync(taskId, false, ct);
-        if (task.IsNullParameter())
-            throw new NotFoundException("شناسه تسک نامعتبر است!");
-
-        var orgId = await _uow.Project.GetFieldByIdAsync(task!.ProjId, p => p.OrgId, ct);
-        var isMember = await _uow.OrganizationMemberShip.IsEntityExistByFilterAsync(
-            m => m.OrgId == orgId && m.UserId == userId,
-            ct);
-
-        if (!isMember)
-            throw new ForbiddenException("شما به این تسک دسترسی ندارید!");
-
-        var taskDto = _common.Mapper.Map<TaskDetailsDto>(task);
-
-        return taskDto;
-    }
-
-    // Command methods
     public async System.Threading.Tasks.Task<long> CreateTaskAsync(CreateTaskAppDto command, CancellationToken ct)
     {
         var project = await _uow.Project.GetProjectByIdWithMembersAsync(command.ProjId, false, ct);

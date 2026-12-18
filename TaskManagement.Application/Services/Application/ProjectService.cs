@@ -24,27 +24,6 @@ public class ProjectService : IProjectService
         _common = common;
     }
 
-    // Query methods
-    public async Task<ProjectDetailsDto> GetProjectByIdAsync(long projId, long userId, CancellationToken ct)
-    {
-        var project = await _uow.Project.GetByIdAsync(projId, false, ct);
-
-        if (project.IsNullParameter())
-            throw new NotFoundException("پروژه ای با این شناسه یافت نشد!");
-
-        var isMember = await _uow.OrganizationMemberShip.IsEntityExistByFilterAsync(
-            m => m.OrgId == project!.OrgId && m.UserId == userId,
-            ct
-        );
-        if (!isMember)
-            throw new ForbiddenException("شما به این پروژه دسترسی ندارید!");
-
-        var projectDto = _common.Mapper.Map<ProjectDetailsDto>(project);
-
-        return projectDto;
-    }
-
-    // Command methods
     public async System.Threading.Tasks.Task CreateProjectAsync(CreateProjectAppDto command, CancellationToken ct)
     {
         var org = await _uow.Organization.GetOrgByIdWithMembersAsync(command.OrgId, false, ct);

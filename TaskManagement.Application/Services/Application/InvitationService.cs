@@ -1,10 +1,7 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.Invitatoin;
-using TaskManagement.Application.DTOs.ResponseDTOs.Invitation;
 using TaskManagement.Application.Interfaces.Services.Application;
-using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
-using TaskManagement.Common.Classes;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Enums.Statuses;
@@ -15,68 +12,13 @@ public class InvitationService : IInvitationService
 {
     private readonly IUnitOfWork _uow;
     private readonly IInvitationDomainService _invitationDomainService;
-    private readonly ICommonService _common;
 
-    public InvitationService(IUnitOfWork uow, IInvitationDomainService invitationDomainService, ICommonService common)
+    public InvitationService(IUnitOfWork uow, IInvitationDomainService invitationDomainService)
     {
         _uow = uow;
         _invitationDomainService = invitationDomainService;
-        _common = common;
     }
 
-    // Query methods
-    public async Task<OrgInvitationDetailsDto> GetOrgInvitationByIdAsync(long id, CancellationToken ct)
-    {
-        var invitation = await _uow.Invitation.GetByIdAsync(id, false, ct);
-        if (invitation.IsNullParameter())
-            throw new NotFoundException("درخواست دعوتی با این آیدی وجود ندارد!");
-
-        var invitationDto = _common.Mapper.Map<OrgInvitationDetailsDto>(invitation);
-
-        return invitationDto;
-    }
-    public async Task<OrgInvitationDetailsDto> GetPendingOrgInvitationByIdAsync(long id, CancellationToken ct)
-    {
-        var invitation = await _uow.Invitation.GetByFilterAsync(oi =>
-            oi.Id == id
-            && oi.Status == OrgInvitationStatusType.Pending,
-            false,
-            ct
-        );
-        if (invitation.IsNullParameter())
-            throw new NotFoundException("درخواست دعوت فعالی با این آیدی وجود ندارد!");
-
-        var invitationDto = _common.Mapper.Map<OrgInvitationDetailsDto>(invitation);
-
-        return invitationDto;
-    }
-    public async Task<List<OrgInvitationDetailsDto>> GetAllOrgInvitationByOrgIdAsync(long orgId, CancellationToken ct)
-    {
-        var invitations = await _uow.Invitation.GetAllByFilterAsync(oi => oi.OrgId == orgId, false, ct);
-        if (invitations.IsNullParameter() || !invitations.Any())
-            throw new NotFoundException("درخواست دعوتی با این آیدی سازمان وجود ندارد!");
-
-        var invitationsDto = _common.Mapper.Map<List<OrgInvitationDetailsDto>>(invitations);
-
-        return invitationsDto;
-    }
-    public async Task<List<OrgInvitationDetailsDto>> GetAllPendingOrgInvitationByOrgIdAsync(long orgId, CancellationToken ct)
-    {
-        var invitations = await _uow.Invitation.GetAllByFilterAsync(oi =>
-            oi.OrgId == orgId
-            && oi.Status == OrgInvitationStatusType.Pending,
-            false,
-            ct
-        );
-        if (invitations.IsNullParameter() || !invitations.Any())
-            throw new NotFoundException("درخواست دعوت فعالی با این آیدی سازمان وجود ندارد!");
-
-        var invitationsDto = _common.Mapper.Map<List<OrgInvitationDetailsDto>>(invitations);
-
-        return invitationsDto;
-    }
-
-    // Command methods
     public async Task<string> GenerateInviteLinkByUserIdAsync(CreateOrgInvitatoinAppDto command, CancellationToken ct)
     {
         var user = await _uow.User.GetByFilterAsync(u => u.MobileNumber == command.UserMobileNumber, false, ct);

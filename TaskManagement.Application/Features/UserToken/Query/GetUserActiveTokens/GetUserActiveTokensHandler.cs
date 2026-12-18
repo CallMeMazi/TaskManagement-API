@@ -1,18 +1,18 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.ResponseDTOs.UserToken;
-using TaskManagement.Application.Interfaces.Services.Application;
+using TaskManagement.Application.Interfaces.Services.ReadService;
 
 namespace TaskManagement.Application.Features.UserToken.Query.GetUserActiveTokens;
 public class GetUserActiveTokensHandler
     : IRequestHandler<GetUserActiveTokensQuery, List<UserTokenDetailsDto>>
 {
-    private readonly IAuthServiec _authService;
+    private readonly IAuthReadService _readService;
 
-    public GetUserActiveTokensHandler(IAuthServiec authService)
+    public GetUserActiveTokensHandler(IAuthReadService readService)
     {
-        _authService = authService;
+        _readService = readService;
     }
 
     public Task<List<UserTokenDetailsDto>> Handle(GetUserActiveTokensQuery request, CancellationToken ct)
-        => _authService.GetUserActiveTokensAsync(request.UserId, ct);
+        => _readService.GetUserActiveTokensAsync(request.UserId, ct);
 }

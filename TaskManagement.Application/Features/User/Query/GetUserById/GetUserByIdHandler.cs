@@ -1,18 +1,18 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.ResponseDTOs.User;
-using TaskManagement.Application.Interfaces.Services.Application;
+using TaskManagement.Application.Interfaces.Services.ReadService;
 
 namespace TaskManagement.Application.Features.User.Query.GetUserById;
 public class GetUserByIdHandler
     : IRequestHandler<GetUserByIdQuery, UserDetailsDto>
 {
-    private readonly IUserService _userService;
+    private readonly IUserReadService _readService;
 
-    public GetUserByIdHandler(IUserService userService)
+    public GetUserByIdHandler(IUserReadService readService)
     {
-        _userService = userService;
+        _readService = readService;
     }
 
     public Task<UserDetailsDto> Handle(GetUserByIdQuery request, CancellationToken ct)
-        => _userService.GetUserByIdAsync(request.UserId, ct);
+        => _readService.GetUserByIdAsync(request.UserId, ct);
 }

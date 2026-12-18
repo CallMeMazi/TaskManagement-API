@@ -1,18 +1,18 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.ResponseDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
+using TaskManagement.Application.Interfaces.Services.ReadService;
 
 namespace TaskManagement.Application.Features.Project.Query.GetProjectById;
 public class GetProjectByIdHandler
     : IRequestHandler<GetProjectByIdQuery, ProjectDetailsDto>
 {
-    private readonly IProjectService _projectService;
+    private readonly IProjectReadService _readService;
 
-    public GetProjectByIdHandler(IProjectService projectService)
+    public GetProjectByIdHandler(IProjectReadService readService)
     {
-        _projectService = projectService;
+        _readService = readService;
     }
 
     public Task<ProjectDetailsDto> Handle(GetProjectByIdQuery request, CancellationToken ct)
-        => _projectService.GetProjectByIdAsync(request.ProjectId, request.UserId, ct);
+        => _readService.GetProjectByIdAsync(request.ProjectId, request.UserId, ct);
 }

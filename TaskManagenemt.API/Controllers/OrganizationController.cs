@@ -10,9 +10,10 @@ using TaskManagement.Application.Features.Organization.Command.DeleteOrg;
 using TaskManagement.Application.Features.Organization.Command.LeaveUserFromOrg;
 using TaskManagement.Application.Features.Organization.Command.RemoveUserFromOrg;
 using TaskManagement.Application.Features.Organization.Command.UpdateOrg;
+using TaskManagement.Application.Features.Organization.Query.GetMyOrganizations;
 using TaskManagement.Application.Features.Organization.Query.GetOrgByCode;
 using TaskManagement.Application.Features.Organization.Query.GetOrgById;
-using TaskManagement.Application.DTOs.ResponseDTOs.Organization;
+using TaskManagement.Application.Features.Organization.Query.GetOrgMembers;
 using TaskManagement.WebConfig.API;
 using TaskManagenemt.API.RequestModels.Organization;
 
@@ -21,6 +22,12 @@ namespace TaskManagenemt.API.Controllers;
 public class OrganizationController(ISender sender)
     : BaseApiController(sender)
 {
+    [HttpGet("mine")]
+    [ProducesResponseType<List<OrgListItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<List<OrgListItemDto>>> GetMine([FromQuery] string? search, CancellationToken ct)
+        => Ok(await _sender.Send(new GetMyOrganizationsQuery(CurrentUserId, search), ct));
+
     [HttpGet("{orgId:long}")]
     [ProducesResponseType<OrgDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -93,6 +100,17 @@ public class OrganizationController(ISender sender)
 
         return NoContent();
     }
+
+    [HttpGet("{orgId:long}/members")]
+    [ProducesResponseType<List<OrgMemberListItemDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<OrgMemberListItemDto>>> GetMembers(
+        [FromRoute] long orgId,
+        [FromQuery] string? search,
+        CancellationToken ct)
+        => Ok(await _sender.Send(new GetOrgMembersQuery(orgId, CurrentUserId, search), ct));
 
     [HttpPost("{orgId:long}/activity")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

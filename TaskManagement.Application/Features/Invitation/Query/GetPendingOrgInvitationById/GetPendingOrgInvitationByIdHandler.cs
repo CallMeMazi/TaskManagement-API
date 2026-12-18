@@ -1,18 +1,18 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.ResponseDTOs.Invitation;
-using TaskManagement.Application.Interfaces.Services.Application;
+using TaskManagement.Application.Interfaces.Services.ReadService;
 
 namespace TaskManagement.Application.Features.Invitation.Query.GetPendingOrgInvitationById;
 public class GetPendingOrgInvitationByIdHandler
     : IRequestHandler<GetPendingOrgInvitationByIdQuery, OrgInvitationDetailsDto>
 {
-    private readonly IInvitationService _invitationService;
+    private readonly IInvitationReadService _readService;
 
-    public GetPendingOrgInvitationByIdHandler(IInvitationService invitationService)
+    public GetPendingOrgInvitationByIdHandler(IInvitationReadService readService)
     {
-        _invitationService = invitationService;
+        _readService = readService;
     }
 
     public Task<OrgInvitationDetailsDto> Handle(GetPendingOrgInvitationByIdQuery request, CancellationToken ct)
-        => _invitationService.GetPendingOrgInvitationByIdAsync(request.InvitationId, ct);
+        => _readService.GetPendingOrgInvitationByIdAsync(request.InvitationId, ct);
 }
