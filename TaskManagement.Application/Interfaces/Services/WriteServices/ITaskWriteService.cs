@@ -2,8 +2,8 @@
 using TaskManagement.Application.DTOs.ResponseDTOs.Task;
 using TaskManagement.Domain.Enums.Priority;
 
-namespace TaskManagement.Application.Interfaces.Services.Application;
-public interface ITaskService
+namespace TaskManagement.Application.Interfaces.Services.WriteServices;
+public interface ITaskWriteService
 {
     Task AssignUserToTaskAsync(AddRemoveUserTaskAppDto command, CancellationToken ct);
     Task CancelTaskAsync(UserTaskAppDto command, CancellationToken ct);

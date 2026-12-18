@@ -1,8 +1,8 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Invitatoin;
 using TaskManagement.Application.DTOs.RequestDTOs.Organization;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Invitation.Command.AcceptInvitation;
@@ -10,11 +10,11 @@ public class AcceptInvitationHandler
     : IRequestHandler<AcceptInvitationCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IInvitationService _invitationService;
-    private readonly IOrganizationService _organizationService;
+    private readonly IInvitationWriteService _invitationService;
+    private readonly IOrganizationWriteService _organizationService;
     private readonly ICommonService _common;
 
-    public AcceptInvitationHandler(IInvitationService invitationService, IOrganizationService organizationService, ICommonService common
+    public AcceptInvitationHandler(IInvitationWriteService invitationService, IOrganizationWriteService organizationService, ICommonService common
         , IUnitOfWork uow)
     {
         _invitationService = invitationService;

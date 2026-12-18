@@ -1,17 +1,17 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.User;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 
 namespace TaskManagement.Application.Features.User.Command.DeleteUser;
 
 public class DeleteUserHandler
     : IRequestHandler<DeleteUserCommand>
 {
-    private readonly IUserService _userService;
+    private readonly IUserWriteService _userService;
     private readonly ICommonService _common;
 
-    public DeleteUserHandler(IUserService userService, ICommonService common)
+    public DeleteUserHandler(IUserWriteService userService, ICommonService common)
     {
         _userService = userService;
         _common = common;

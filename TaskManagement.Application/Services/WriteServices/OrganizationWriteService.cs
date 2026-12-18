@@ -1,6 +1,6 @@
 using TaskManagement.Application.DTOs.RequestDTOs.Organization;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Helpers;
@@ -8,14 +8,14 @@ using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Enums.Roles;
 using TaskManagement.Domain.Interface.Services;
 
-namespace TaskManagement.Application.Services.Application;
-public class OrganizationService : IOrganizationService
+namespace TaskManagement.Application.Services.WriteServices;
+public class OrganizationWriteService : IOrganizationWriteService
 {
     private readonly ICommonService _common;
     private readonly IOrganizationDomainService _orgDomainService;
     private readonly IUnitOfWork _uow;
 
-    public OrganizationService(IUnitOfWork unitOfWork, IOrganizationDomainService orgDomainService, ICommonService common)
+    public OrganizationWriteService(IUnitOfWork unitOfWork, IOrganizationDomainService orgDomainService, ICommonService common)
     {
         _uow = unitOfWork;
         _orgDomainService = orgDomainService;

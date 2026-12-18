@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Project.Command.RemoveUserFromProject;
@@ -9,10 +9,10 @@ public class RemoveUserFromProjectHandler
     : IRequestHandler<RemoveUserFromProjectCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IProjectService _projectService;
+    private readonly IProjectWriteService _projectService;
     private readonly ICommonService _common;
 
-    public RemoveUserFromProjectHandler(IProjectService projectService, ICommonService common, IUnitOfWork uow)
+    public RemoveUserFromProjectHandler(IProjectWriteService projectService, ICommonService common, IUnitOfWork uow)
     {
         _projectService = projectService;
         _common = common;

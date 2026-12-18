@@ -2,9 +2,9 @@ using MediatR;
 using TaskManagement.Application.Auditing;
 using TaskManagement.Application.DTOs.InternalDTOs.Common;
 using TaskManagement.Application.DTOs.RequestDTOs.Task;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.Services.Log;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Domain.Enums.Types.Application;
 
@@ -13,12 +13,12 @@ namespace TaskManagement.Application.Features.Task.Command.ChangeTaskPriority;
 public class ChangeTaskPriorityHandler
     : IRequestHandler<ChangeTaskPriorityCommand>
 {
-    private readonly ITaskService _taskService;
+    private readonly ITaskWriteService _taskService;
     private readonly IUnitOfWork _uow;
     private readonly IAuditLogService _audit;
     private readonly ICommonService _commonService;
 
-    public ChangeTaskPriorityHandler(ITaskService taskService, IUnitOfWork uow, IAuditLogService audit
+    public ChangeTaskPriorityHandler(ITaskWriteService taskService, IUnitOfWork uow, IAuditLogService audit
         , ICommonService commonService)
     {
         _taskService = taskService;

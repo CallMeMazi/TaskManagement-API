@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Organization;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Organization.Command.LeaveUserFromOrg;
@@ -9,10 +9,10 @@ public class LeaveUserFromOrgHandler
     : IRequestHandler<LeaveUserFromOrgCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IOrganizationService _organizationService;
+    private readonly IOrganizationWriteService _organizationService;
     private readonly ICommonService _common;
 
-    public LeaveUserFromOrgHandler(IOrganizationService organizationService, ICommonService common, IUnitOfWork uow)
+    public LeaveUserFromOrgHandler(IOrganizationWriteService organizationService, ICommonService common, IUnitOfWork uow)
     {
         _organizationService = organizationService;
         _common = common;

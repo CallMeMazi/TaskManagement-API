@@ -1,8 +1,8 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.User;
 using TaskManagement.Application.DTOs.ResponseDTOs.User;
 
-namespace TaskManagement.Application.Interfaces.Services.Application;
-public interface IUserService
+namespace TaskManagement.Application.Interfaces.Services.WriteServices;
+public interface IUserWriteService
 {
     Task<long> CreateUserAsync(CreateUserAppDto command, CancellationToken ct);
     Task UpdateUserAsync(UpdateUserAppDto command, CancellationToken ct);

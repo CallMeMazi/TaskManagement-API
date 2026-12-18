@@ -1,7 +1,7 @@
 using TaskManagement.Application.DTOs.RequestDTOs.Task;
 using TaskManagement.Application.DTOs.ResponseDTOs.Task;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Helpers;
@@ -10,14 +10,14 @@ using TaskManagement.Domain.Enums.Priority;
 using TaskManagement.Domain.Enums.Types.Application;
 using TaskManagement.Domain.Interface.Services;
 
-namespace TaskManagement.Application.Services.Application;
-public class TaskService : ITaskService
+namespace TaskManagement.Application.Services.WriteServices;
+public class TaskWriteService : ITaskWriteService
 {
     private readonly IUnitOfWork _uow;
     private readonly ITaskDomainService _taskDomainService;
     private readonly ICommonService _common;
 
-    public TaskService(IUnitOfWork unitOfWork, ITaskDomainService taskDomainService, ICommonService common)
+    public TaskWriteService(IUnitOfWork unitOfWork, ITaskDomainService taskDomainService, ICommonService common)
     {
         _uow = unitOfWork;
         _taskDomainService = taskDomainService;

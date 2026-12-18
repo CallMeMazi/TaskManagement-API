@@ -1,7 +1,7 @@
 using TaskManagement.Application.DTOs.RequestDTOs.Project;
 using TaskManagement.Application.DTOs.ResponseDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Helpers;
@@ -10,14 +10,14 @@ using TaskManagement.Domain.Enums.Roles;
 using TaskManagement.Domain.Enums.Statuses;
 using TaskManagement.Domain.Interface.Services;
 
-namespace TaskManagement.Application.Services.Application;
-public class ProjectService : IProjectService
+namespace TaskManagement.Application.Services.WriteServices;
+public class ProjectWriteService : IProjectWriteService
 {
     private readonly IUnitOfWork _uow;
     private readonly IProjectDomainService _projectDomainService;
     private readonly ICommonService _common;
 
-    public ProjectService(IUnitOfWork uow, IProjectDomainService projectDomainService, ICommonService common)
+    public ProjectWriteService(IUnitOfWork uow, IProjectDomainService projectDomainService, ICommonService common)
     {
         _uow = uow;
         _projectDomainService = projectDomainService;

@@ -1,20 +1,20 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.User;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Interface.Services;
 
-namespace TaskManagement.Application.Services.Application;
+namespace TaskManagement.Application.Services.WriteServices;
 
-public class UserService : IUserService
+public class UserWriteService : IUserWriteService
 {
     private readonly IUnitOfWork _uow;
     private readonly IUserDomainService _userDomainService;
     private readonly ICommonService _common;
 
-    public UserService(IUnitOfWork unitOfWork, IUserDomainService userDomainService, ICommonService commonService)
+    public UserWriteService(IUnitOfWork unitOfWork, IUserDomainService userDomainService, ICommonService commonService)
     {
         _uow = unitOfWork;
         _userDomainService = userDomainService;

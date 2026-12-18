@@ -1,16 +1,16 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Organization;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 
 namespace TaskManagement.Application.Features.Organization.Command.DeleteOrg;
 public class DeleteOrgHandler
     : IRequestHandler<DeleteOrgCommand>
 {
-    private readonly IOrganizationService _organizationService;
+    private readonly IOrganizationWriteService _organizationService;
     private readonly ICommonService _common;
 
-    public DeleteOrgHandler(IOrganizationService organizationService, ICommonService common)
+    public DeleteOrgHandler(IOrganizationWriteService organizationService, ICommonService common)
     {
         _organizationService = organizationService;
         _common = common;

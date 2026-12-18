@@ -2,9 +2,9 @@
 using TaskManagement.Application.Auditing;
 using TaskManagement.Application.DTOs.InternalDTOs.Common;
 using TaskManagement.Application.DTOs.RequestDTOs.Task;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.Services.Log;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Domain.Enums.Types.Application;
 
@@ -13,11 +13,11 @@ public class AssignUserToTaskHandler
     : IRequestHandler<AssignUserToTaskCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly ITaskService _taskService;
+    private readonly ITaskWriteService _taskService;
     private readonly ICommonService _common;
     private readonly IAuditLogService _audit;
 
-    public AssignUserToTaskHandler(ITaskService taskService, ICommonService common, IUnitOfWork uow, IAuditLogService audit)
+    public AssignUserToTaskHandler(ITaskWriteService taskService, ICommonService common, IUnitOfWork uow, IAuditLogService audit)
     {
         _taskService = taskService;
         _common = common;

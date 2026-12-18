@@ -2,9 +2,9 @@
 using TaskManagement.Application.Auditing;
 using TaskManagement.Application.DTOs.InternalDTOs.Common;
 using TaskManagement.Application.DTOs.RequestDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.Services.Log;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Domain.Enums.Types.Application;
 
@@ -13,12 +13,12 @@ public class ChangeUserRoleToMemberHandler
     : IRequestHandler<ChangeUserRoleToMemberCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IProjectService _projectService;
+    private readonly IProjectWriteService _projectService;
     private readonly ICommonService _common;
     private readonly IAuditLogService _audit;
 
     public ChangeUserRoleToMemberHandler(
-        IProjectService projectService,
+        IProjectWriteService projectService,
         ICommonService common,
         IUnitOfWork uow,
         IAuditLogService audit)

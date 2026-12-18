@@ -1,8 +1,8 @@
 ﻿using TaskManagement.Application.DTOs.InternalDTOs.UserToken;
 using TaskManagement.Application.DTOs.RequestDTOs.UserToken;
 using TaskManagement.Application.DTOs.ResponseDTOs.UserToken;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Helpers;
@@ -10,15 +10,15 @@ using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Enums.Statuses;
 using TaskManagement.Domain.Interface.Services;
 
-namespace TaskManagement.Application.Services.Application;
+namespace TaskManagement.Application.Services.WriteServices;
 
-public class AuthService : IAuthServiec
+public class UserTokenWriteService : IUserTokenWriteService
 {
     private readonly ICommonService _common;
     private readonly IUserTokenDomainService _tokenDomainService;
     private readonly IUnitOfWork _uow;
 
-    public AuthService(ICommonService common, IUserTokenDomainService tokenDomainService, IUnitOfWork unitOfWork)
+    public UserTokenWriteService(ICommonService common, IUserTokenDomainService tokenDomainService, IUnitOfWork unitOfWork)
     {
         _common = common;
         _tokenDomainService = tokenDomainService;

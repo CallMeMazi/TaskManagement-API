@@ -2,9 +2,9 @@
 using TaskManagement.Application.Auditing;
 using TaskManagement.Application.DTOs.InternalDTOs.Common;
 using TaskManagement.Application.DTOs.RequestDTOs.Task;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.Services.Log;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Domain.Enums.Types.Application;
 
@@ -12,13 +12,13 @@ namespace TaskManagement.Application.Features.Task.Command.DeleteTask;
 public class DeleteTaskHandler
     : IRequestHandler<DeleteTaskCommand>
 {
-    private readonly ITaskService _taskService;
+    private readonly ITaskWriteService _taskService;
     private readonly ICommonService _common;
     private readonly IUnitOfWork _uow;
     private readonly IAuditLogService _audit;
 
     public DeleteTaskHandler(
-        ITaskService taskService,
+        ITaskWriteService taskService,
         ICommonService common,
         IUnitOfWork uow,
         IAuditLogService audit)

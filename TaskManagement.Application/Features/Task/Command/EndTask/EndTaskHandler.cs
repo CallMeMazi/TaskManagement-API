@@ -3,9 +3,9 @@ using TaskManagement.Application.Auditing;
 using TaskManagement.Application.DTOs.InternalDTOs.Common;
 using TaskManagement.Application.DTOs.RequestDTOs.Task;
 using TaskManagement.Application.DTOs.RequestDTOs.TaskInfo;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
 using TaskManagement.Application.Interfaces.Services.Log;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Domain.Enums.Types.Application;
 
@@ -14,14 +14,14 @@ public class EndTaskHandler
     : IRequestHandler<EndTaskCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly ITaskService _taskService;
-    private readonly ITaskInfoService _taskInfoService;
+    private readonly ITaskWriteService _taskService;
+    private readonly ITaskInfoWriteService _taskInfoService;
     private readonly ICommonService _common;
     private readonly IAuditLogService _audit;
 
     public EndTaskHandler(
-        ITaskService taskService,
-        ITaskInfoService taskInfoService,
+        ITaskWriteService taskService,
+        ITaskInfoWriteService taskInfoService,
         ICommonService common,
         IUnitOfWork uow,
         IAuditLogService audit)

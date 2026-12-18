@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Project.Command.UpdateProject;
@@ -9,10 +9,10 @@ public class UpdateProjectHandler
     : IRequestHandler<UpdateProjectCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IProjectService _projectService;
+    private readonly IProjectWriteService _projectService;
     private readonly ICommonService _common;
 
-    public UpdateProjectHandler(IProjectService projectService, ICommonService common, IUnitOfWork uow)
+    public UpdateProjectHandler(IProjectWriteService projectService, ICommonService common, IUnitOfWork uow)
     {
         _projectService = projectService;
         _common = common;

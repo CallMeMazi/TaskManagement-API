@@ -2,9 +2,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using TaskManagement.Application.Features.User.Command.CreateUser;
-using TaskManagement.Application.Interfaces.Services.Application;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Pipelines;
-using TaskManagement.Application.Services.Application;
+using TaskManagement.Application.Services.WriteServices;
 using TaskManagement.Domain.Interface.Services;
 using TaskManagement.Domain.Services;
 
@@ -35,13 +35,13 @@ public static class ApplicationRegistration
 
     private static IServiceCollection RegisterAppServices(this IServiceCollection services)
     {
-        services.AddScoped<IUserService, UserService>();
-        services.AddScoped<IAuthServiec, AuthService>();
-        services.AddScoped<IOrganizationService, OrganizationService>();
-        services.AddScoped<IInvitationService, InvitationService>();
-        services.AddScoped<IProjectService, ProjectService>();
-        services.AddScoped<ITaskService, TaskService>();
-        services.AddScoped<ITaskInfoService, TaskInfoService>();
+        services.AddScoped<IUserWriteService, UserWriteService>();
+        services.AddScoped<IUserTokenWriteService, UserTokenWriteService>();
+        services.AddScoped<IOrganizationWriteService, OrganizationWriteService>();
+        services.AddScoped<IInvitationWriteService, InvitationWriteService>();
+        services.AddScoped<IProjectWriteService, ProjectWriteService>();
+        services.AddScoped<ITaskWriteService, TaskWriteService>();
+        services.AddScoped<ITaskInfoWriteService, TaskInfoWriteService>();
 
         return services;
     }

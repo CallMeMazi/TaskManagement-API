@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.UserToken;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.UserToken.Command.LogoutUser;
@@ -9,10 +9,10 @@ public class LogoutUserHandler
     : IRequestHandler<LogoutUserCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuthServiec _authService;
+    private readonly IUserTokenWriteService _authService;
     private readonly ICommonService _common;
 
-    public LogoutUserHandler(IAuthServiec authService, ICommonService common, IUnitOfWork uow)
+    public LogoutUserHandler(IUserTokenWriteService authService, ICommonService common, IUnitOfWork uow)
     {
         _authService = authService;
         _common = common;

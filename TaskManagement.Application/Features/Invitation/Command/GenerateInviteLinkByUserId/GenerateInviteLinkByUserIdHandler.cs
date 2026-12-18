@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Invitatoin;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Invitation.Command.GenerateInviteLinkByUserId;
@@ -9,10 +9,10 @@ public class GenerateInviteLinkByUserIdHandler
     : IRequestHandler<GenerateInviteLinkByUserIdCommand, string>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IInvitationService _invitationService;
+    private readonly IInvitationWriteService _invitationService;
     private readonly ICommonService _common;
 
-    public GenerateInviteLinkByUserIdHandler(IInvitationService invitationService, ICommonService common, IUnitOfWork uow)
+    public GenerateInviteLinkByUserIdHandler(IInvitationWriteService invitationService, ICommonService common, IUnitOfWork uow)
     {
         _invitationService = invitationService;
         _common = common;

@@ -1,8 +1,8 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.UserToken;
 using TaskManagement.Application.DTOs.ResponseDTOs.UserToken;
 
-namespace TaskManagement.Application.Interfaces.Services.Application;
-public interface IAuthServiec
+namespace TaskManagement.Application.Interfaces.Services.WriteServices;
+public interface IUserTokenWriteService
 {
     Task<UserTokenDto> LoginUserAsync(LoginUserAppDto command, CancellationToken ct);
     Task LogoutUserAsync(LogoutUserAppDto command, CancellationToken ct);

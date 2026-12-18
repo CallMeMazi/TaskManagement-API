@@ -1,5 +1,5 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.Invitatoin;
-using TaskManagement.Application.Interfaces.Services.Application;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Helpers;
@@ -7,13 +7,13 @@ using TaskManagement.Domain.Entities.BaseEntities;
 using TaskManagement.Domain.Enums.Statuses;
 using TaskManagement.Domain.Interface.Services;
 
-namespace TaskManagement.Application.Services.Application;
-public class InvitationService : IInvitationService
+namespace TaskManagement.Application.Services.WriteServices;
+public class InvitationWriteService : IInvitationWriteService
 {
     private readonly IUnitOfWork _uow;
     private readonly IInvitationDomainService _invitationDomainService;
 
-    public InvitationService(IUnitOfWork uow, IInvitationDomainService invitationDomainService)
+    public InvitationWriteService(IUnitOfWork uow, IInvitationDomainService invitationDomainService)
     {
         _uow = uow;
         _invitationDomainService = invitationDomainService;

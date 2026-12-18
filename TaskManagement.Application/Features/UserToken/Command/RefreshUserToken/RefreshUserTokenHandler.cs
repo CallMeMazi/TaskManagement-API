@@ -1,8 +1,8 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.UserToken;
 using TaskManagement.Application.DTOs.ResponseDTOs.UserToken;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.UserToken.Command.RefreshUserToken;
@@ -10,10 +10,10 @@ public class RefreshUserTokenHandler
     : IRequestHandler<RefreshUserTokenCommand, UserTokenDto>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuthServiec _authService;
+    private readonly IUserTokenWriteService _authService;
     private readonly ICommonService _common;
 
-    public RefreshUserTokenHandler(IAuthServiec authService, ICommonService common, IUnitOfWork uow)
+    public RefreshUserTokenHandler(IUserTokenWriteService authService, ICommonService common, IUnitOfWork uow)
     {
         _authService = authService;
         _common = common;

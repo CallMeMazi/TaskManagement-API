@@ -1,18 +1,18 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.TaskInfo;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 using TaskManagement.Application.Utilities.Exceptions;
 using TaskManagement.Common.Helpers;
 using TaskManagement.Domain.Entities.BaseEntities;
 
-namespace TaskManagement.Application.Services.Application;
-public class TaskInfoService : ITaskInfoService
+namespace TaskManagement.Application.Services.WriteServices;
+public class TaskInfoWriteService : ITaskInfoWriteService
 {
     private readonly IUnitOfWork _uow;
     private readonly ICommonService _common;
 
-    public TaskInfoService(IUnitOfWork unitOfWork, ICommonService common)
+    public TaskInfoWriteService(IUnitOfWork unitOfWork, ICommonService common)
     {
         _uow = unitOfWork;
         _common = common;

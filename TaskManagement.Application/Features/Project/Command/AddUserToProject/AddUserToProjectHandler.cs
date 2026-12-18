@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Project.Command.AddUserToProject;
@@ -9,10 +9,10 @@ public class AddUserToProjectHandler
     : IRequestHandler<AddUserToProjectCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IProjectService _projectSerivce;
+    private readonly IProjectWriteService _projectSerivce;
     private readonly ICommonService _common;
 
-    public AddUserToProjectHandler(IProjectService projectSerivce, ICommonService common, IUnitOfWork uow)
+    public AddUserToProjectHandler(IProjectWriteService projectSerivce, ICommonService common, IUnitOfWork uow)
     {
         _projectSerivce = projectSerivce;
         _common = common;

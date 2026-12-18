@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Task;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Task.Command.ChangeTaskType;
@@ -9,10 +9,10 @@ public class ChangeTaskTypeHandler
     : IRequestHandler<ChangeTaskTypeCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly ITaskService _taskService;
+    private readonly ITaskWriteService _taskService;
     private readonly ICommonService _common;
 
-    public ChangeTaskTypeHandler(ITaskService taskService, ICommonService common, IUnitOfWork uow)
+    public ChangeTaskTypeHandler(ITaskWriteService taskService, ICommonService common, IUnitOfWork uow)
     {
         _taskService = taskService;
         _common = common;

@@ -1,16 +1,16 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 
 namespace TaskManagement.Application.Features.Project.Command.DeleteProject;
 public class DeleteProjectHandler
     : IRequestHandler<DeleteProjectCommand>
 {
-    private readonly IProjectService _projectService;
+    private readonly IProjectWriteService _projectService;
     private readonly ICommonService _common;
 
-    public DeleteProjectHandler(IProjectService projectService, ICommonService common)
+    public DeleteProjectHandler(IProjectWriteService projectService, ICommonService common)
     {
         _projectService = projectService;
         _common = common;

@@ -1,8 +1,8 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.Project;
 using TaskManagement.Application.DTOs.ResponseDTOs.Project;
 
-namespace TaskManagement.Application.Interfaces.Services.Application;
-public interface IProjectService
+namespace TaskManagement.Application.Interfaces.Services.WriteServices;
+public interface IProjectWriteService
 {
     Task AddUserToProjectAysnc(AddRemoveUserProjectAppDto command, CancellationToken ct);
     Task CancelProjectAsync(UserProjectAppDto command, CancellationToken ct);

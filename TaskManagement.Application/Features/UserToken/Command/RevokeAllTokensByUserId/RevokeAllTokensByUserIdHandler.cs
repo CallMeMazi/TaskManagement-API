@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using TaskManagement.Application.Interfaces.Services.Application;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.UserToken.Command.RevokeAllTokensByUserId;
@@ -7,9 +7,9 @@ public class RevokeAllTokensByUserIdHandler
     : IRequestHandler<RevokeAllTokensByUserIdCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuthServiec _authService;
+    private readonly IUserTokenWriteService _authService;
 
-    public RevokeAllTokensByUserIdHandler(IAuthServiec authService, IUnitOfWork uow)
+    public RevokeAllTokensByUserIdHandler(IUserTokenWriteService authService, IUnitOfWork uow)
     {
         _authService = authService;
         _uow = uow;

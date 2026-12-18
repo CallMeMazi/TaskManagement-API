@@ -1,8 +1,8 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.Invitatoin;
 
-namespace TaskManagement.Application.Interfaces.Services.Application;
+namespace TaskManagement.Application.Interfaces.Services.WriteServices;
 
-public interface IInvitationService
+public interface IInvitationWriteService
 {
     Task<long> AcceptInvitationAsync(AcceptOrgInvitationAppDto command, CancellationToken ct);
     Task<string> GenerateInviteLinkByUserIdAsync(CreateOrgInvitatoinAppDto command, CancellationToken ct);

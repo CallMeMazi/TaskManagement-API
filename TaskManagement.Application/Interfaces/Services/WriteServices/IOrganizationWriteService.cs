@@ -1,7 +1,7 @@
 ﻿using TaskManagement.Application.DTOs.RequestDTOs.Organization;
 
-namespace TaskManagement.Application.Interfaces.Services.Application;
-public interface IOrganizationService
+namespace TaskManagement.Application.Interfaces.Services.WriteServices;
+public interface IOrganizationWriteService
 {
     Task AddUserToOrgAsync(AddUserOrgAppDto command, CancellationToken ct);
     Task ChangeOrgActivityAsync(ChangeActivityOrgAppDto command, CancellationToken ct);

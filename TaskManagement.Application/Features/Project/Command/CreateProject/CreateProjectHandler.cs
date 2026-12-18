@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using TaskManagement.Application.DTOs.RequestDTOs.Project;
-using TaskManagement.Application.Interfaces.Services.Application;
 using TaskManagement.Application.Interfaces.Services.Halper;
+using TaskManagement.Application.Interfaces.Services.WriteServices;
 using TaskManagement.Application.Interfaces.UnitOfWorks;
 
 namespace TaskManagement.Application.Features.Project.Command.CreateProject;
@@ -9,10 +9,10 @@ public class CreateProjectHandler
     : IRequestHandler<CreateProjectCommand>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IProjectService _projectService;
+    private readonly IProjectWriteService _projectService;
     private readonly ICommonService _common;
 
-    public CreateProjectHandler(IProjectService projectService, ICommonService common, IUnitOfWork uow)
+    public CreateProjectHandler(IProjectWriteService projectService, ICommonService common, IUnitOfWork uow)
     {
         _projectService = projectService;
         _common = common;
