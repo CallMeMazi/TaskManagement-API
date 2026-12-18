@@ -49,6 +49,6 @@ public class TaskMappingProfile : Profile
         CreateMap<EndTaskCommand, UserTaskAppDto>();
         CreateMap<ChangeTaskPriorityCommand, ChangeTaskPriorityAppDto>();
         CreateMap<GetTasksQuery, GetTasksDto>();
-        CreateMap<GetMyTasksDto, GetMyTasksQuery>();
+        CreateMap<GetMyTasksQuery, GetMyTasksDto>();
     }
 }

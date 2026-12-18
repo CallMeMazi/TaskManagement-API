@@ -14,9 +14,9 @@ public class UserTokenRepository
 
 
     // Query methods
-    public Task<UserToken?> GetUserTokenByFilterWithUserAsync(Expression<Func<UserToken, bool>> filter, bool isTracking = false, CancellationToken ct = default)
+    public Task<List<UserToken>> GetAllByFilterWithUserAsync(Expression<Func<UserToken, bool>> filter, bool isTracking = false, CancellationToken ct = default)
     {
         var query = isTracking ? Entities : Entities.AsNoTracking();
-        return query.Include(ut => ut.User).FirstOrDefaultAsync(filter, ct);
+        return query.Include(ut => ut.User).Where(filter).ToListAsync(ct);
     }
 }

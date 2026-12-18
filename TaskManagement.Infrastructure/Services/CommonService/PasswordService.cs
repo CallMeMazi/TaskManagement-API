@@ -19,7 +19,7 @@ public class PasswordService : IPasswordService
     {
         var verifyResult = _hasher.VerifyHashedPassword(new object(), hashedPassword, providedPassword);
 
-        return verifyResult == PasswordVerificationResult.Success 
+        return verifyResult is PasswordVerificationResult.Success or PasswordVerificationResult.SuccessRehashNeeded
             ? GeneralResult.Success()
             : GeneralResult.Failure();
     }

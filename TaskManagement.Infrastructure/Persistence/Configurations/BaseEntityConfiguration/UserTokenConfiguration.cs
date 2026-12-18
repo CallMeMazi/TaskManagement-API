@@ -18,8 +18,8 @@ public class UserTokenConfiguration : IBaseConfiguration<UserToken>
 
         builder.Property(ut => ut.RefreshTokenHash)
             .IsRequired()
-            .HasColumnType("nvarchar(100)")
-            .HasMaxLength(100);
+            .HasColumnType("nvarchar(500)")
+            .HasMaxLength(500);
 
         builder.Property(ut => ut.SecurityStamp)
             .IsRequired()

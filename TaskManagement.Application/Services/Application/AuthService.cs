@@ -97,36 +97,41 @@ public class AuthService : IAuthServiec
     }
     public async System.Threading.Tasks.Task LogoutUserAsync(LogoutUserAppDto command, CancellationToken ct)
     {
-        var token = await _uow.UserToken.GetUserTokenByFilterWithUserAsync(ut =>
+        var deviceToken = await _uow.UserToken.GetByFilterAsync(ut =>
             ut.TokenStatus == TokenStatusType.Active
             && ut.DeviceId == command.DeviceId
             && ut.UserId == command.UserId,
             true,
             ct
         );
-        if (token.IsNullParameter())
+        if (deviceToken.IsNullParameter())
             throw new NotFoundException("توکنی برای شما با این اطلاعات یافت نشد!");
 
         var validateResult = _common.Jwt.ValidateAccessTokenAndGetPrincipal(command.AccessToken, command.DeviceId);
         if (!validateResult.IsSuccess)
             throw new ValidationFailureException(validateResult.Message);
 
-        _common.Password.VerifyAndCheck(token!.AccessTokenHash, command.AccessToken, "توکن ارسالی شما نامعتبر است");
+        _common.Password.VerifyAndCheck(deviceToken!.AccessTokenHash, command.AccessToken, "توکن ارسالی شما نامعتبر است");
 
-        token.RevokeToken();
+        deviceToken.RevokeToken();
     }
     public async Task<UserTokenDto> RefreshTokenAsync(RefreshUserTokenAppDto command, CancellationToken ct)
     {
-        var token = await _uow.UserToken.GetUserTokenByFilterWithUserAsync(ut =>
-            ut.TokenStatus == TokenStatusType.Active
-            && ut.DeviceId == command.DeviceId,
-            true,
+        var deviceTokens = await _uow.UserToken.GetAllByFilterWithUserAsync(ut =>
+            ut.TokenStatus == TokenStatusType.Active && ut.DeviceId == command.DeviceId, 
+            true, 
             ct
         );
-        if (token.IsNullParameter())
+
+        if (deviceTokens.Count == 0)
             throw new NotFoundException("برای شما در این دستگاه یا مرورگر توکنی یافت نشد!");
 
-        _common.Password.VerifyAndCheck(token!.RefreshTokenHash, command.RefreshToken, "رفرش توکن نامعتبر است!");
+        var token = deviceTokens.FirstOrDefault(ut => _common.Password.Verify(ut.RefreshTokenHash, command.RefreshToken).IsSuccess);
+        if (token is null)
+            throw new ValidationFailureException("رفرش توکن نامعتبر است!");
+
+        foreach (var extra in deviceTokens.Where(ut => ut.Id != token.Id))
+            extra.RevokeToken();
 
         if (token.User.SecurityStamp != token.SecurityStamp)
         {
@@ -135,8 +140,11 @@ public class AuthService : IAuthServiec
             throw new ConflictException("اطلاعات کاربری بروزرسانی شده، لطفا دوباره وارد شوید!");
         }
 
-        var newTokensResult = _common.Jwt.GenerateAccessTokenAndRefreshToken
-            (new GenerateTokensInternalDto(token.User.Id, token.User.MobileNumber, token.User.SecurityStamp, command.DeviceId));
+        var newTokensResult = _common.Jwt.GenerateAccessTokenAndRefreshToken(new GenerateTokensInternalDto(
+            token.User.Id,
+            token.User.MobileNumber,
+            token.User.SecurityStamp,
+            command.DeviceId));
 
         if (!newTokensResult.IsSuccess)
             throw new ValidationFailureException(newTokensResult.Message);
@@ -200,8 +208,7 @@ public class AuthService : IAuthServiec
 
         return (accessTokenHashedResult.Result!, refreshTokenHashedResult.Result!);
     }
-
     private UserTokenDto ToClientTokens(UserTokenDto generated)
         => new(generated.AccessTokenHash, generated.RefreshTokenHash
-            , DateTimeOffset.UtcNow.AddMinutes(_common.AppSettings.JwtSetting.ExpirationMinutesAccessToken));
+            , DateTimeOffset.Now.AddMinutes(_common.AppSettings.JwtSetting.ExpirationMinutesAccessToken));
 }
