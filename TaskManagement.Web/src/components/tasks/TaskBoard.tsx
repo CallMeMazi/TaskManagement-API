@@ -9,6 +9,7 @@ import { SearchField } from "../ui/SearchField";
 import { Select } from "../ui/Select";
 import { Pager } from "../ui/Pager";
 import { ErrorState } from "../ui/States";
+import { Stagger } from "../ui/Motion";
 import { TaskCard } from "./TaskCard";
 
 const columns = [
@@ -115,7 +116,7 @@ function BoardColumn({
   const meta = taskStatusMeta[status];
 
   return (
-    <section className="min-w-0 rounded-2xl border border-line/70 bg-elevated/25 p-3">
+    <section className="min-w-0 rounded-[1.35rem] border border-white/[0.05] bg-elevated/30 p-3">
       <header className="mb-3 flex items-center justify-between px-1">
         <h3 className="flex items-center gap-2 text-[13px] font-medium text-ink">
           <span className={`size-1.5 rounded-full ${meta.dot}`} />
@@ -132,12 +133,12 @@ function BoardColumn({
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data && query.data.items.length > 0 ? (
-        <div className={cn("space-y-2.5", query.isPlaceholderData && query.isFetching && "opacity-60")}>
+        <Stagger fast className={cn("space-y-2.5", query.isPlaceholderData && query.isFetching && "opacity-60")}>
           {query.data.items.map((task, index) => (
             <TaskCard key={task.id} task={task} index={index} onOpen={() => onOpen(task.id)} />
           ))}
           <Pager page={query.data.page} totalPages={query.data.totalPages} onPage={onPage} />
-        </div>
+        </Stagger>
       ) : (
         <p className="px-2 py-8 text-center text-[12px] text-faint">{filtered ? "با این فیلتر موردی نیست" : "موردی نیست"}</p>
       )}

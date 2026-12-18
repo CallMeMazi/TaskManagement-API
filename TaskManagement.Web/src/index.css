@@ -172,15 +172,30 @@
 
 @layer components {
   .panel {
-    @apply rounded-2xl border border-line/90 bg-surface/70 shadow-panel backdrop-blur-xl;
+    @apply rounded-[1.35rem] border border-white/[0.055] bg-surface/75 shadow-panel backdrop-blur-xl;
   }
 
   .panel-raised {
-    @apply rounded-2xl border border-line/90 bg-elevated/80 shadow-panel;
+    @apply rounded-[1.35rem] border border-white/[0.07] bg-elevated/85 shadow-panel;
   }
 
   .panel-interactive {
-    @apply transition duration-300 hover:border-line-strong hover:bg-elevated/70;
+    @apply transition duration-300 ease-out hover:-translate-y-0.5 hover:border-brand/20 hover:bg-elevated/78 hover:shadow-glow;
+  }
+
+  .hero-panel {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-panel::after {
+    content: "";
+    position: absolute;
+    inset-inline: 10%;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(162, 148, 255, 0.55), rgba(45, 212, 191, 0.28), transparent);
+    pointer-events: none;
   }
 
   .field {
@@ -221,6 +236,10 @@
     @apply inline-flex items-center gap-1.5 rounded-lg border border-line bg-elevated/70 px-2.5 py-1 text-[11.5px] font-medium text-muted;
   }
 
+  .chip[data-active="true"] {
+    @apply border-brand/30 bg-brand/12 text-brand-bright;
+  }
+
   .kbd {
     @apply rounded-md border border-line-strong bg-raised px-1.5 py-0.5 font-mono text-[10px] text-muted;
   }
@@ -240,7 +259,7 @@
   }
 
   .nav-item[data-active="true"] {
-    @apply bg-brand/12 text-ink;
+    @apply bg-brand/14 text-ink shadow-[inset_0_0_0_1px_rgba(127,107,255,0.16)];
   }
 
   .table-head {

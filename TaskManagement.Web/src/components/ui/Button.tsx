@@ -37,7 +37,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cn(
-        "inline-flex select-none items-center justify-center gap-2 font-medium transition duration-200",
+        "inline-flex select-none items-center justify-center gap-2 font-medium transition duration-200 ease-out",
+        "active:scale-[0.98]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
         "disabled:pointer-events-none disabled:opacity-45",
         variantClasses[variant],

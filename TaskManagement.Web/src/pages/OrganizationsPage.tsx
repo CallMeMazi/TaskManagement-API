@@ -19,6 +19,7 @@ import { Field, Input, Textarea } from "../components/ui/Field";
 import { MetaBadge } from "../components/ui/MetaBadge";
 import { InlineAlert } from "../components/ui/InlineAlert";
 import { EmptyState, ErrorState, ListSkeleton } from "../components/ui/States";
+import { FadeItem, Stagger } from "../components/ui/Motion";
 
 export function OrganizationsPage() {
   usePageTitle("سازمان‌ها");
@@ -46,9 +47,10 @@ export function OrganizationsPage() {
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data && query.data.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <Stagger className="grid gap-4 md:grid-cols-2">
           {query.data.map((org) => (
-            <Link key={org.id} to={`/organizations/${org.id}`} className="panel panel-interactive block p-5">
+            <FadeItem key={org.id}>
+            <Link to={`/organizations/${org.id}`} className="panel panel-interactive block p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-[16px] font-semibold text-ink">{org.orgName}</h2>
@@ -65,8 +67,9 @@ export function OrganizationsPage() {
                 <span className="chip">{org.isActive ? "فعال" : "غیرفعال"}</span>
               </div>
             </Link>
+            </FadeItem>
           ))}
-        </div>
+        </Stagger>
       ) : (
         <div className="panel">
           <EmptyState

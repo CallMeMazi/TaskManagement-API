@@ -150,6 +150,7 @@ function WorkspaceSidebar({ onNavigate }: { onNavigate?: () => void }) {
 function ShellFrame() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
+  const { activeOrg } = useOrganizationContext();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuCloseRef = useRef<HTMLButtonElement>(null);
@@ -177,7 +178,7 @@ function ShellFrame() {
   }, [menuOpen]);
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-elevated focus:px-3 focus:py-2"
@@ -186,14 +187,14 @@ function ShellFrame() {
       </a>
 
       <aside
-        className="sticky top-0 hidden h-screen border-e border-line/80 bg-surface/55 px-4 py-5 backdrop-blur-xl lg:block"
+        className="sticky top-0 hidden h-screen border-e border-white/[0.05] bg-surface/70 px-4 py-5 backdrop-blur-xl lg:block"
         inert={menuOpen || undefined}
       >
         <WorkspaceSidebar />
       </aside>
 
       <div className="flex min-w-0 flex-col" inert={menuOpen || undefined}>
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line/70 bg-canvas/75 px-4 backdrop-blur-xl lg:px-8">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/[0.05] bg-canvas/80 px-4 backdrop-blur-xl lg:px-8">
           <button
             ref={menuButtonRef}
             type="button"
@@ -205,7 +206,10 @@ function ShellFrame() {
           >
             <Menu className="size-4" />
           </button>
-          <p className="text-[12px] text-faint lg:ms-auto">مدار</p>
+          <div className="min-w-0">
+            <p className="text-[11px] text-faint">مدار</p>
+            <p className="truncate text-[13px] font-medium text-ink">{activeOrg?.orgName ?? "فضای کار"}</p>
+          </div>
         </header>
 
         <main id="main" className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 lg:px-8 lg:py-8">

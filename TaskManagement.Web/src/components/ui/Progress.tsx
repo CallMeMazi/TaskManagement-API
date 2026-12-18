@@ -16,7 +16,7 @@ export function ProgressBar({
 
   return (
     <div
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-line/80", className)}
+      className={cn("h-2 w-full overflow-hidden rounded-full bg-line/80", className)}
       role="progressbar"
       aria-valuenow={safeValue}
       aria-valuemin={0}
@@ -24,7 +24,7 @@ export function ProgressBar({
       aria-label={label}
     >
       <div
-        className={cn("h-full rounded-full transition-[width] duration-700 ease-out", tone)}
+        className={cn("h-full rounded-full shadow-[0_0_12px_rgba(127,107,255,0.25)] transition-[width] duration-700 ease-out", tone)}
         style={{ width: `${safeValue}%` }}
       />
     </div>

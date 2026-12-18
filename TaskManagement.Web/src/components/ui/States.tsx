@@ -24,13 +24,13 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="relative mb-5 grid size-14 place-items-center rounded-2xl border border-line bg-elevated/70">
-        <div className="absolute inset-0 rounded-2xl bg-brand/10 blur-xl" aria-hidden />
+      <div className="relative mb-5 grid size-16 place-items-center rounded-2xl border border-brand/20 bg-brand/10">
+        <div className="absolute inset-0 rounded-2xl bg-brand/20 blur-xl" aria-hidden />
         <Icon className="relative size-6 text-brand-bright" aria-hidden />
       </div>
-      <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+      <h3 className="text-[16px] font-semibold tracking-tight text-ink">{title}</h3>
       {description ? (
-        <p className="mt-1.5 max-w-sm text-[12.5px] leading-6 text-muted">{description}</p>
+        <p className="mt-2 max-w-sm text-[13px] leading-7 text-muted">{description}</p>
       ) : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>

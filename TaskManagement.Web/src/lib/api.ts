@@ -160,6 +160,20 @@ interface RequestOptions {
 
 let refreshInFlight: Promise<boolean> | null = null;
 
+function readAuthTokens(payload: unknown): AuthTokens | null {
+  if (!payload || typeof payload !== "object") return null;
+  const row = payload as Record<string, unknown>;
+  const accessTokenHash = String(row.accessTokenHash ?? row.AccessTokenHash ?? "");
+  const refreshTokenHash = String(row.refreshTokenHash ?? row.RefreshTokenHash ?? "");
+  if (!accessTokenHash || !refreshTokenHash) return null;
+  const expires = row.accessTokenExpiresAt ?? row.AccessTokenExpiresAt;
+  return {
+    accessTokenHash,
+    refreshTokenHash,
+    accessTokenExpiresAt: typeof expires === "string" ? expires : null,
+  };
+}
+
 async function exchangeRefreshToken(): Promise<boolean> {
   const refreshToken = tokenStore.getRefresh();
   if (!refreshToken) return false;
@@ -177,8 +191,8 @@ async function exchangeRefreshToken(): Promise<boolean> {
 
     if (!response.ok) return false;
 
-    const tokens = (await response.json()) as AuthTokens;
-    if (!tokens.accessTokenHash || !tokens.refreshTokenHash) return false;
+    const tokens = readAuthTokens(await response.json());
+    if (!tokens) return false;
     tokenStore.set(tokens);
     return true;
   } catch {
@@ -204,15 +218,8 @@ export function refreshSession(force = false): Promise<boolean> {
     refreshInFlight = performRefresh(force).finally(() => {
       refreshInFlight = null;
     });
-    return refreshInFlight;
   }
-
-  if (!force) return refreshInFlight;
-
-  return refreshInFlight.then((ok) => {
-    if (ok && tokenStore.hasUsableAccess(0)) return true;
-    return performRefresh(true);
-  });
+  return refreshInFlight;
 }
 
 export function startSessionKeepAlive(): () => void {

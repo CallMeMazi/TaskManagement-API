@@ -87,7 +87,7 @@ export function ProjectPage() {
         }
       />
 
-      <div className="panel flex flex-wrap items-center gap-5 p-4">
+      <div className="hero-panel panel flex flex-wrap items-center gap-5 p-5">
         <ProgressRing value={project.projProgress} size={64} stroke={5}>
           {faNum(percent(project.projProgress))}
         </ProgressRing>

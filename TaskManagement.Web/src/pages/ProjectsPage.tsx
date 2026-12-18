@@ -26,6 +26,7 @@ import { MetaBadge } from "../components/ui/MetaBadge";
 import { ProgressBar } from "../components/ui/Progress";
 import { InlineAlert } from "../components/ui/InlineAlert";
 import { EmptyState, ErrorState, ListSkeleton, PageSkeleton } from "../components/ui/States";
+import { FadeItem, Stagger } from "../components/ui/Motion";
 
 export function ProjectsPage() {
   usePageTitle("پروژه‌ها");
@@ -86,9 +87,10 @@ export function ProjectsPage() {
           ) : query.isError ? (
             <ErrorState error={query.error} onRetry={() => void query.refetch()} />
           ) : query.data && query.data.length > 0 ? (
-            <div className={cn("grid gap-4 lg:grid-cols-2", query.isPlaceholderData && query.isFetching && "opacity-60")}>
+            <Stagger className={cn("grid gap-4 lg:grid-cols-2", query.isPlaceholderData && query.isFetching && "opacity-60")}>
               {query.data.map((project) => (
-                <Link key={project.id} to={`/projects/${project.id}`} className="panel panel-interactive block p-5">
+                <FadeItem key={project.id}>
+                <Link to={`/projects/${project.id}`} className="panel panel-interactive block p-5">
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="truncate text-[16px] font-semibold">{project.projName}</h2>
                     <MetaBadge meta={projectStatusMeta[project.projStatus]} />
@@ -101,8 +103,9 @@ export function ProjectsPage() {
                     </p>
                   </div>
                 </Link>
+                </FadeItem>
               ))}
-            </div>
+            </Stagger>
           ) : (
             <div className="panel">
               <EmptyState

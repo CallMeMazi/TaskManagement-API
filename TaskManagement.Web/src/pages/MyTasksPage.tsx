@@ -12,6 +12,7 @@ import { SearchField } from "../components/ui/SearchField";
 import { Select } from "../components/ui/Select";
 import { Pager } from "../components/ui/Pager";
 import { EmptyState, ErrorState, ListSkeleton } from "../components/ui/States";
+import { Stagger } from "../components/ui/Motion";
 import { cn } from "../lib/utils";
 import { TaskRow } from "../components/tasks/TaskCard";
 import { TaskDrawer } from "../components/tasks/TaskDrawer";
@@ -74,7 +75,7 @@ export function MyTasksPage() {
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data && query.data.items.length > 0 ? (
-        <div className={cn("space-y-2.5", query.isPlaceholderData && query.isFetching && "opacity-60")}>
+        <Stagger className={cn("space-y-2.5", query.isPlaceholderData && query.isFetching && "opacity-60")}>
           {query.data.items.map((task) => (
             <TaskRow
               key={task.id}
@@ -95,7 +96,7 @@ export function MyTasksPage() {
             totalCount={query.data.totalCount}
             onPage={setPage}
           />
-        </div>
+        </Stagger>
       ) : (
         <div className="panel">
           <EmptyState

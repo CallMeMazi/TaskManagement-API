@@ -9,6 +9,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { MetaBadge } from "../components/ui/MetaBadge";
 import { Button } from "../components/ui/Button";
 import { EmptyState, ErrorState, ListSkeleton } from "../components/ui/States";
+import { FadeItem, Stagger } from "../components/ui/Motion";
 
 export function InvitationsPage() {
   usePageTitle("دعوت‌ها");
@@ -27,12 +28,13 @@ export function InvitationsPage() {
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data && query.data.length > 0 ? (
-        <ul className="space-y-3">
+        <Stagger className="space-y-3">
           {query.data.map((invitation) => {
             const expired = new Date(invitation.expiredAt).getTime() < Date.now();
             const canAccept = invitation.status === InvitationStatus.Pending && !expired;
             return (
-              <li key={invitation.id} className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+              <FadeItem key={invitation.id}>
+              <article className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-[16px] font-semibold text-ink">{invitation.orgName}</h2>
@@ -50,10 +52,11 @@ export function InvitationsPage() {
                 >
                   پذیرش
                 </Button>
-              </li>
+              </article>
+              </FadeItem>
             );
           })}
-        </ul>
+        </Stagger>
       ) : (
         <div className="panel">
           <EmptyState icon={Mail} title="دعوت بازی ندارید" description="وقتی مالک سازمانی شما را دعوت کند، اینجا نمایش داده می‌شود." />

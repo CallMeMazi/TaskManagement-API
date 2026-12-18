@@ -46,12 +46,12 @@ export function PageHeader({
           <p className="mb-1.5 text-[11px] font-medium tracking-wide text-brand-bright">{eyebrow}</p>
         ) : null}
 
-        <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink md:text-[30px]">
+        <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink md:text-[32px]">
           {title}
         </h1>
 
         {description ? (
-          <p className="mt-2 max-w-2xl text-[13px] leading-6 text-muted">{description}</p>
+          <p className="mt-2 max-w-2xl text-[13.5px] leading-7 text-muted">{description}</p>
         ) : null}
       </div>
 

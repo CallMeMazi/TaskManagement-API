@@ -1,4 +1,6 @@
+import { motion } from "framer-motion";
 import { Play } from "lucide-react";
+import { fadeUp } from "../../lib/motion";
 import type { TaskListItem } from "../../types/api";
 import { TaskStatus } from "../../types/api";
 import { taskPriorityMeta, taskStatusMeta } from "../../lib/labels";
@@ -23,12 +25,13 @@ export function TaskCard({
   const priority = taskPriorityMeta[task.priority];
 
   return (
-    <article
+    <motion.article
+      variants={fadeUp}
+      custom={index}
       className={cn(
-        "panel panel-interactive animate-rise relative overflow-hidden",
+        "panel panel-interactive relative overflow-hidden",
         overdue && "border-danger/35",
       )}
-      style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
     >
       <span className={cn("absolute inset-y-3 start-0 w-0.5 rounded-full", priority.bar)} aria-hidden />
       <button type="button" onClick={onOpen} className="w-full px-4 py-3.5 text-start">
@@ -48,7 +51,7 @@ export function TaskCard({
           <p className="mt-2 text-[11px] text-warning">متوقف</p>
         ) : null}
       </button>
-    </article>
+    </motion.article>
   );
 }
 
@@ -69,7 +72,8 @@ export function TaskRow({
     Boolean(onStart) && task.assignedToMe && !task.isWorking && task.isActive && task.taskStatus === TaskStatus.InProgress;
 
   return (
-    <article
+    <motion.article
+      variants={fadeUp}
       className={cn(
         "panel panel-interactive relative flex items-stretch gap-3 overflow-hidden pe-3",
         overdue && "border-danger/35",
@@ -99,6 +103,6 @@ export function TaskRow({
           </Button>
         </div>
       ) : null}
-    </article>
+    </motion.article>
   );
 }
